@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Teguh Sakura (teguh.sakura@yahoo.com)">
+<meta name="description" content="Dashboard ZTE BMS Monitoring real-time">
+<title>ZTE BMS Monitor · MQTT</title>
+<style>
+:root{--bg:#0b1220;--pn:#121b2e;--pn2:#18233a;--ln:#24324f;--tx:#e6edf7;--mut:#8b9ab4;--acc:#38bdf8;--grn:#22c55e;--amb:#f59e0b;--red:#ef4444;--blu:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0e1628;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+header .sp{flex:1}
+.pill{font-size:12px;color:var(--mut);background:var(--pn);border:1px solid var(--ln);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.conn{width:9px;height:9px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:6px}
+.conn.bad{background:var(--red)}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 16px 40px}
+#devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px;margin-bottom:12px}
+.dvp{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums;font-size:12px;margin-top:5px}.dvp b{font-weight:600}
+.dva{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--ln)}.dva.ok{color:#86efac;border-color:#1f5f3a}.dva.bad{color:#fca5a5;border-color:#6b1f1f;background:#2a1417}
+.sub{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}.sub button{background:var(--pn);border:1px solid var(--ln);color:var(--mut);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.sub button.on{color:var(--acc);border-color:var(--acc)}
+.sig{display:inline-flex;gap:2px;align-items:flex-end;height:14px;vertical-align:-2px;margin-right:6px}.sig i{width:4px;background:var(--ln);border-radius:1px}.sig i.on{background:currentColor}
+.kv2{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-variant-numeric:tabular-nums}.kv2 span:nth-child(odd){color:var(--mut)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}.ctl button{flex:0 0 auto;width:auto}.dvp span{white-space:nowrap}.ctl button.dz{border-color:#6b1f1f;color:#fca5a5}
+.dv{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;cursor:pointer;transition:.15s}
+.dv:hover{border-color:#36507d}.dv.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.dvh{display:flex;align-items:center;gap:7px}.dvv{margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}.dot.on{background:var(--grn);box-shadow:0 0 6px var(--grn)}.dot.off{background:var(--red)}
+.bar{height:5px;border-radius:9px;background:var(--pn2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--grn))}
+.mut{color:var(--mut)}.sm{font-size:12px}.mono{font-family:ui-monospace,Consolas,monospace}
+#tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--ln);margin-bottom:12px}
+#tabs button{background:none;border:0;color:var(--mut);padding:9px 12px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+#tabs button:hover{color:var(--tx)}#tabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.card h3{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.big{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.15}.big small{font-size:14px;color:var(--mut);font-weight:500;margin-left:3px}
+.hero{grid-column:span 2;display:flex;gap:14px;align-items:center}
+@media(max-width:420px){.hero{flex-direction:column;text-align:center}}
+.ring{width:132px;height:132px;flex:none}.rbg{fill:none;stroke:var(--pn2);stroke-width:12}
+.rfg{fill:none;stroke-width:12;stroke-linecap:round;transform:rotate(-90deg);transform-origin:70px 70px;transition:stroke-dashoffset .6s}
+.rt{fill:var(--tx);font-size:28px;font-weight:700;text-anchor:middle}.ru{font-size:15px;fill:var(--mut)}.rs{fill:var(--mut);font-size:11px;text-anchor:middle;letter-spacing:1px}
+.state{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--pn2)}
+.chg{color:var(--grn)}.dis{color:var(--amb)}.idl{color:var(--mut)}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:10px}
+.row2>.card{min-width:0}
+@media(max-width:900px){.row2{grid-template-columns:1fr}}
+.row2.w2{grid-template-columns:1fr 1fr}@media(max-width:900px){.row2.w2{grid-template-columns:1fr}}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:13px}.stats b{font-variant-numeric:tabular-nums}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px}
+.cell{background:var(--pn2);border:1px solid var(--ln);border-radius:9px;padding:6px 7px 7px;position:relative}
+.cell .n{font-size:11px;color:var(--mut)}.cell .v{font-weight:650;font-variant-numeric:tabular-nums}
+.cell .b{height:4px;border-radius:4px;background:#0d1526;margin-top:4px;overflow:hidden}.cell .b i{display:block;height:100%;background:var(--acc)}
+.cell.mx{border-color:var(--red)}.cell.mx .b i{background:var(--red)}.cell.mn{border-color:var(--blu)}.cell.mn .b i{background:var(--blu)}
+.cell .bal{position:absolute;top:5px;right:6px;font-size:11px;color:var(--amb)}
+.cell .r{font-size:10px;color:var(--mut)}
+.cell .bs{font-size:9px;letter-spacing:.5px;color:var(--mut);margin-top:3px}.cell .bs.on{color:var(--amb);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:4px 8px;font-size:12px}
+.chip b{font-weight:600}.chip.bad{border-color:var(--red);color:#fecaca;background:#2a1417}
+.alm{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--ln)}.alm:last-child{border:0}
+.alm i{width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:6px;flex:none}
+.ok{color:var(--grn)}
+.tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+input,select{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:7px 9px;font:inherit}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc)}
+button.b{background:var(--acc);color:#04263a;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}
+button.g{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{background:var(--pn2);color:var(--mut);font-weight:600;font-size:12px}
+tr:hover td{background:#152039}td.v{font-weight:600;font-variant-numeric:tabular-nums}
+tr.act td{background:#2a1417}tr.act td.v{color:#fca5a5}
+.tag{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--pn2);border:1px solid var(--ln)}
+.tag.o{color:var(--grn);border-color:#1f5f3a}.tag.w{color:var(--amb);border-color:#6b4b10}.tag.e{color:var(--red);border-color:#6b1f1f}
+details summary{cursor:pointer;color:var(--mut)}details pre{white-space:pre-wrap;word-break:break-all;margin:6px 0 0}
+#logp{background:#070c16;border:1px solid var(--ln);border-radius:12px;padding:10px;height:65vh;overflow:auto;font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;margin:0}
+.lt{color:#7dd3fc}.lr{color:#86efac}.le{color:#fca5a5}
+.msg{margin-left:6px;font-weight:600}
+.age{font-size:12px;color:var(--mut)}
+.msg.bad{color:var(--red)}.msg.warn{color:var(--amb)}.msg.ok{color:var(--grn)}
+.hb{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.hb:hover{border-color:#36507d}.hb.on{background:var(--acc);color:#04263a;border-color:var(--acc);font-weight:600}
+.grid .card input:not([type=checkbox]),.grid .card select{width:100%}
+.grid .card label{display:flex;gap:6px;align-items:flex-start}
+.dg{display:grid;grid-template-columns:330px 1fr;gap:10px}
+.dl,.dr{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hero2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.hero2 .ring{width:150px;height:150px}.hv{display:flex;flex-direction:column;align-items:center;gap:4px}
+.hr{display:flex;gap:18px;font-size:15px;font-variant-numeric:tabular-nums}.hr b{font-size:18px}
+.alc{flex:1}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.kt{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:9px 11px}
+.kl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}.kv{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.kv small{font-size:12px;color:var(--mut);margin-left:3px;font-weight:500}.ks{font-size:11px;color:var(--mut)}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.ch h3{margin:0}
+.seg{display:flex;background:var(--pn2);border:1px solid var(--ln);border-radius:9px;padding:2px}
+.seg button{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:4px 10px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--acc);color:#04263a;font-weight:600}
+.cellp .cells{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.cells.few{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.cell.hi{border-color:var(--red)}.cell.hi .v{color:#fca5a5}.cell.lo{border-color:var(--grn)}.cell.lo .v{color:#86efac}
+.cell.act{border-color:var(--amb)}.cell.act .v{color:#fcd34d}.cell.bl{background:#2a2410}
+.kvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 18px;max-height:250px;overflow:auto}
+.kvl{max-height:250px;overflow:auto}
+.kr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.kr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bd{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--pn2);border:1px solid var(--ln);white-space:nowrap}
+.b-ok{color:#86efac;border-color:#1f5f3a;background:#10261a}.b-warn{color:#fcd34d;border-color:#6b4b10}.b-bad{color:#fca5a5;border-color:#6b1f1f;background:#2a1417}
+@media(max-width:900px){.dg{grid-template-columns:1fr}}
+
+.tw{overflow-x:auto;border-radius:12px}
+@media(max-width:640px){header{flex-wrap:wrap;gap:8px;padding:8px 12px}header h1{font-size:15px}
+ .wrap{padding:10px}#devs{grid-template-columns:1fr;gap:8px}.dv{padding:8px 10px}.dvv{font-size:13px}
+ #tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}#tabs button{white-space:nowrap;padding:8px 10px}
+ .grid{grid-template-columns:1fr 1fr}.hero{grid-column:span 2}.big{font-size:22px}th,td{padding:6px 7px}}
+
+@media(max-width:640px){
+ #devs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+ #devs .dv{flex:0 0 86%;scroll-snap-align:start}#devs .dv:only-child{flex-basis:100%}
+ table.st thead{display:none}table.st,table.st tbody{display:block}
+ table.st tr{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)}
+ table.st td{padding:0;border:0}
+ table.st td:nth-child(1){display:none}
+ table.st td:nth-child(2){grid-column:1/-1;font-weight:600}
+ table.st td:nth-child(5){text-align:right}table.st td:nth-child(5):not(:empty)::before{content:'range ';color:var(--mut)}
+ table.st td:nth-child(6){grid-column:1/3}table.st td:nth-child(6) input,table.st td:nth-child(6) select{width:100%}
+ table.st td:nth-child(7){text-align:right}
+}
+hr{border:0;border-top:1px solid var(--ln);margin:28px 0 14px}
+.footer{text-align:center;color:var(--mut);font-size:13px;padding-bottom:8px}.footer p{margin:0 0 8px}
+.footer-links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.footer-links a{color:var(--acc);text-decoration:none}.footer-links a:hover{text-decoration:underline}
+button[onclick^="refr"],button[onpointerdown^="rd("]{display:none}
+.mqd{position:fixed;inset:0;background:rgba(3,7,18,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mqd.on{display:flex}.mqbox{width:100%;max-width:440px}.mqbox label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+.mqx{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px}.mqx:hover{color:var(--tx);background:var(--pn2)}
+.mqbox input:not([type=checkbox]),.mqbox select{width:100%}.mqbox a{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-top:12px}
+</style></head><body>
+<header><h1>⚡ ZTE BMS Monitor <span class="mut sm" style="font-weight:500">MQTT</span></h1><span class="pill"><span id="conn" class="conn"></span><span id="bus">connecting…</span></span><span class="sp"></span><span class="pill mono" id="ip"></span><button class="hb" id="hb_conn" onclick="mqDlg()">☁ Connection</button></header>
+<div class="mqd" id="mqd" onclick="if(event.target===this)mqClose()"><div class="card mqbox" style="position:relative"><button class="mqx" onclick="mqClose()" title="Close">✕</button><h3>Connect to your ESP32</h3>
+<label>Client name</label><input id="dc" placeholder="baterai_zte_001" autocomplete="off">
+<div class="mut sm" style="margin-top:4px">The same "Client name" as on the ESP32 page ☁ MQTT.</div>
+<a href="#" onclick="$('dadv').style.display=$('dadv').style.display=='none'?'block':'none';return false">Advanced ▸ broker</a>
+<div id="dadv" style="display:none">
+<label>Broker</label><select id="dm" onchange="dPreset(1)" style="width:100%"><option value="0">Public EMQX</option><option value="1">Public Shiftr.io</option><option value="2">Custom</option></select>
+<label>Server (WebSocket URL)</label><input id="du" autocomplete="off">
+<label>User name</label><input id="dus" autocomplete="off">
+<label>Password</label><input id="dpw" type="password" autocomplete="off">
+<div class="mut sm" id="dmh" style="margin-top:6px"></div>
+</div>
+<label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="drm" checked> remember on this device</label>
+<div class="mut sm" style="margin-top:8px">Topics: <span class="mono" id="dpre"></span>#</div>
+<div class="tool" style="margin:12px 0 0"><button class="b" onclick="mqGo()">Connect</button><button class="g" onclick="mqClose()">Close</button><span class="msg" id="dmsg"></span></div>
+</div></div>
+<div class="wrap">
+<div id="devs"></div>
+<div id="tabs"></div>
+<div id="main"></div>
+<hr>
+<div class="footer">
+ <p>© 2026 Teguh Sakura</p>
+ <div class="footer-links">
+  <a href='https://teguhsakura.github.io/petunjuk/' target="_blank">&#10145; Petunjuk</a>
+  <a href='mailto:teguh.sakura@yahoo.com' style="color: #00ff00;">✉️ <b>Email Support</b></a>
+  <a href='https://shopee.co.id/teguhfarm' target="_blank">🛒 <b>Shopee</b></a>
+ </div>
+</div>
+</div>
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+<script>
+const TB=[['dash','Dashboard'],['g0','Real-time data'],['g1','Real-time alerts'],['g2','Parameter value'],['g3','Alarm attributes'],['g4','Manufacturer info'],['g5','Network'],['g6','Other']];
+const CLS=['RT','Alarm','Param','Extra'];
+let S={wg:0,adv:0,cm:'v',d:-1,tab:'dash',sum:null,meta:{},opt:{},busy:0,last:0,q:'',act:0,logS:0,logP:0,open:{},all:0,rows:[]};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------------------------------------------------------------- data lewat MQTT (pengganti fetch /api/...)
+const MQ={c:null,cfg:null,pre:'',cache:{},wt:{},vk:'',vt:0,on:0,esp:''};
+const mqName=x=>String(x).replace(/ /g,'_');
+// sama dengan pilihan Broker di halaman ESP32 ☁ MQTT; halaman ini memakai WebSocket (wss) karena GitHub Pages https
+const DMP=[['wss://broker.emqx.io:8084/mqtt','emqx','public'],['wss://public.cloud.shiftr.io','public','public'],['','','']];
+function dPreset(chg){const m=+$('dm').value,p=DMP[m],ro=m<2;
+ if(chg){$('du').value=p[0];$('dus').value=p[1];$('dpw').value=p[2];}
+ ['du','dus','dpw'].forEach(i=>{$(i).readOnly=ro;$(i).style.opacity=ro?.6:1;});
+ $('dmh').textContent=ro?'Public broker: fixed settings. Choose the same broker as on the ESP32.':'Your own broker: WebSocket URL (wss://…), user name and password.';
+ if($('dpre'))$('dpre').textContent=mqPreOf({c:$('dc').value.trim()||'…',us:$('dus').value.trim()});}
+function mqView(d,tab){const k=(d+1)+'/'+tab,now=Date.now();if(k!==MQ.vk||now-MQ.vt>10000){MQ.vk=k;MQ.vt=now;
+ if(MQ.c&&MQ.on)MQ.c.publish(MQ.pre+'view',JSON.stringify({slot:d+1,tab:tab}));}}
+function mqT(u){const p=u.split('?')[0],q=new URLSearchParams(u.split('?')[1]||'');
+ if(p=='/api/sum')return'sum';
+ if(p=='/api/meta'){const e=S.sum&&S.sum.d.find(x=>x.m==+q.get('m'));if(S.tab[0]=='g')mqView(S.d,S.tab);return e?'meta/'+mqName(e.mn)+'/g'+q.get('g'):null;}
+ const d=+q.get('d'),dv=S.sum&&S.sum.d.find(x=>x.i==d);if(!dv)return null;
+ const tab=p=='/api/dash'?'dash':p=='/api/cmds'?'cmd':p=='/api/attr'?'g3':'g'+q.get('g');
+ mqView(d,tab);return'slot/'+(d+1)+'/'+mqName(dv.mn)+'/'+tab;}
+async function J(u){const t=mqT(u);if(!t)throw 0;if(MQ.cache[t]!==undefined)return MQ.cache[t];
+ return new Promise((res,rej)=>{let f;const rm=()=>{MQ.wt[t]=(MQ.wt[t]||[]).filter(x=>x!==f)};const to=setTimeout(()=>{rm();rej(0)},12000);
+  f=v=>{clearTimeout(to);rm();res(v)};(MQ.wt[t]=MQ.wt[t]||[]).push(f);});}
+async function TX(u){return'Not available over MQTT';}
+function mqState(){const ok=MQ.on&&MQ.esp=='online';$('conn').className='conn'+(ok?'':' bad');
+ if(!MQ.on)$('bus').textContent='connecting to broker…';else if(MQ.esp=='offline')$('bus').textContent='ESP32 offline';else if(!S.sum)$('bus').textContent='waiting for ESP32…';}
+function setConn(ok){mqState();}
+function mqPreOf(c){return(c.us||'public')+'/'+c.c+'/';}
+function mqDlg(){const c=MQ.cfg||{};$('dc').value=c.c||new URLSearchParams(location.search).get('c')||'';
+ const m=c.m==null?0:c.m;$('dm').value=m;
+ if(m<2)dPreset(1);else{$('du').value=c.u||'';$('dus').value=c.us||'';$('dpw').value=c.pw||'';dPreset(0);}
+ if(m)$('dadv').style.display='block';
+ ['dc','dus'].forEach(i=>$(i).oninput=()=>dPreset(0));$('mqd').className='mqd on';$('dc').focus();}
+function mqClose(){$('mqd').className='mqd';$('dmsg').textContent='';}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('mqd').className.includes('on'))mqClose();});
+function mqGo(){const c={c:$('dc').value.trim().replace(/[\/ ]/g,'_'),m:+$('dm').value,u:$('du').value.trim(),us:$('dus').value.trim(),pw:$('dpw').value};
+ if(!c.u){$('dmsg').textContent='Enter the server URL';$('dmsg').className='msg bad';return;}
+ if(!c.c){$('dmsg').textContent='Enter the client name';$('dmsg').className='msg bad';return;}
+ try{if($('drm').checked)localStorage.setItem('zteMq',JSON.stringify(c));else localStorage.removeItem('zteMq');}catch(e){}
+ $('mqd').className='mqd';mqConnect(c);}
+function mqConnect(c){if(MQ.c){try{MQ.c.end(true)}catch(e){}}
+ MQ.cfg=c;MQ.pre=mqPreOf(c);MQ.cache={};MQ.esp='';MQ.on=0;MQ.vk='';S.sum=null;S.devSig=null;S.meta={};$('devs').innerHTML='';
+ $('ip').textContent=MQ.pre;mqState();
+ const cl=mqtt.connect(c.u,{clientId:'web_'+c.c+'_'+Math.random().toString(16).slice(2,8),username:c.us||undefined,password:c.pw||undefined,reconnectPeriod:3000,connectTimeout:8000,clean:true});
+ MQ.c=cl;
+ cl.on('connect',()=>{MQ.on=1;MQ.vk='';cl.subscribe(MQ.pre+'#');mqState();});
+ cl.on('close',()=>{MQ.on=0;mqState();});
+ cl.on('error',e=>{$('bus').textContent='broker: '+(e&&e.message||e);});
+ cl.on('message',(t,b)=>{if(!t.startsWith(MQ.pre))return;const k=t.slice(MQ.pre.length),s=b.toString();
+  if(k=='status'){MQ.esp=s;mqState();return;}if(k=='view')return;
+  let v;try{v=JSON.parse(s)}catch(e){return}MQ.cache[k]=v;(MQ.wt[k]||[]).slice().forEach(f=>f(v));});}
+function mqStart(){let c=null;try{c=JSON.parse(localStorage.getItem('zteMq')||'null')}catch(e){}
+ const sp=new URLSearchParams(location.search),qc=sp.get('c'),qb=sp.get('b');if(qc&&(!c||c.c!=qc))c=Object.assign({m:0,u:DMP[0][0],us:DMP[0][1],pw:DMP[0][2]},c||{},{c:qc});
+ if(c&&(qb=='0'||qb=='1')){const k=+qb;Object.assign(c,{m:k,u:DMP[k][0],us:DMP[k][1],pw:DMP[k][2]});}   // ?b=0 EMQX, ?b=1 Shiftr.io (dari link di halaman ESP32)
+ if(c&&c.m==null&&c.u==DMP[0][0]&&!c.us){c.m=0;c.us=DMP[0][1];c.pw=DMP[0][2];}   // simpanan versi lama
+ go('dash');setInterval(tick,1500);if(c&&c.c)mqConnect(c);else mqDlg();}
+function opt(o){if(!o)return null;if(S.opt[o])return S.opt[o];const m={};o.split('|').forEach(x=>{const i=x.indexOf(':');if(i>0)m[x.slice(0,i).trim()]=x.slice(i+1).split(' / ')[0].trim();});return S.opt[o]=m;}
+const sc=(v,p)=>p?(v/Math.pow(10,p)).toFixed(p):String(v);
+function fv(v,p,o){if(v===null||v===undefined)return null;if(typeof v=='string')return v===''?'(empty)':v;const m=opt(o);if(m&&m[v]!==undefined)return m[v];return sc(v,p);}
+function dur(ms){if(ms<0)return'–';if(ms<1000)return ms+' ms';const s=ms/1000;if(s<60)return s.toFixed(1)+' s';if(s<3600)return Math.floor(s/60)+' min';return (s/3600).toFixed(1)+' h';}
+function hm(min){if(min==null||min<0||min>=9999)return'–';const h=Math.floor(min/60),m=min%60;return h?h+' h '+m+' m':m+' m';}
+const cur=()=>S.sum&&S.sum.d.find(x=>x.i==S.d);
+
+function tabs(){const d=cur();[].forEach(t=>{const b=$('hb_'+t);if(b)b.className='hb'+(S.tab==t?' on':'');});const h=TB.filter(t=>t[0]!='g5'||(d&&d.m==0)).map(t=>`<button class="${t[0]==S.tab?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');if(h!==S.tabsH){S.tabsH=h;$('tabs').innerHTML=h;}}
+function selDev(i){if(S.d===i)return;S.d=i;S.last=0;S.meta2=null;drawDevs();go(S.tab);}
+function go(t){S.gen=(S.gen||0)+1;S.tab=t;S.last=0;tabs();const m=$('main');
+ if(t[0]=='g'&&t!='g3')m.innerHTML=`<div class="tool"><input id="q" placeholder="Search point name…" value="${esc(S.q)}" oninput="S.q=this.value;rtab()" style="min-width:220px">`+(t=='g1'?`<label><input type="checkbox" ${S.act?'checked':''} onchange="S.act=this.checked;rtab()"> active only</label>`:'')+`<button class="g" onclick="refr()">↻ Re-read from BMS</button><span class="mut sm" id="cnt"></span><span class="msg" id="msg"></span></div><div id="tbl"><div class="mut">Loading…</div></div>`;
+ else if(t=='g3')m.innerHTML=`<div class="tool"><button class="g" onclick="refr()">↻ Re-read from BMS</button><span class="msg" id="msg"></span></div><div id="tbl"><div class="mut">Loading…</div></div>`;
+ else if(t=='cmd')m.innerHTML=`<div class="tool"><button class="g" onclick="refr(-1)">↻ Read all</button><button class="g" onclick="refr(-2)">↻ Include Extra</button><span class="msg" id="msg"></span></div><div id="tbl"><div class="mut">Loading…</div></div>`;
+ else if(t=='log'){m.innerHTML=`<div class="tool"><button class="g" onclick="S.logP=!S.logP;this.textContent=S.logP?'▶ Resume':'⏸ Pause'">⏸ Pause</button><button class="g" onclick="$('logp').innerHTML=''">Clear</button><span class="mut sm">TX = ESP32 request, RX = battery reply (full frame, truncated if long)</span></div><pre id="logp"></pre>`;S.logS=0;}
+ else if(t=='set'){S.setSig=null;m.innerHTML=`<div class="card" style="margin-bottom:10px"><div class="tool" style="margin:0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="wen" onchange="setWen(this.checked)"> Enable writing</label><input id="q" placeholder="Search parameter…" value="${esc(S.q)}" oninput="S.q=this.value;setFilter()" style="min-width:220px"><button class="g" onclick="refr(-1)">↻ Re-read parameters</button><label class="sm" style="display:flex;gap:6px;align-items:center" title="Control commands such as Battery Indicator"><input type="checkbox" id="adv" ${S.adv?'checked':''} onchange="S.adv=this.checked;S.setSig=null;S.last=0;tick(1)"> Advanced</label><span class="msg" id="smsg"></span></div><pre id="sres" class="mono sm" style="white-space:pre-wrap;margin:8px 0 0"></pre></div><div id="tbl"><div class="mut">Loading…</div></div>`;}
+ else if(t=='cfg')cfg();
+ else if(t=='mqtt'){S.mqSig=null;m.innerHTML='<div id="mqp" class="mut">Loading…</div>';}
+ else if(t=='wifi'){S.wfSig=null;m.innerHTML=wifiPage();}
+ else m.innerHTML='<div class="mut">Loading…</div>';
+ tick(1);}
+async function refr(g){const d=cur();if(!d)return;const gg=g!==undefined?g:+S.tab.slice(1);const r=await TX(`/api/refresh?d=${d.i}&g=${gg}`);const m=$('msg');if(m){m.textContent=r;m.className='msg ok';setTimeout(()=>{if($('msg'))$('msg').textContent=''},3000);}S.last=0;}
+async function rd(c){const d=cur();if(!d)return;await TX(`/api/refresh?d=${d.i}&c=${c}`);S.last=0;}
+
+function drawDevs(){const s=S.sum;if(!s)return;
+ if(!s.d.find(x=>x.i==S.d))S.d=s.d.length?s.d[0].i:-1;
+ const sig=s.d.map(d=>d.i+'/'+d.mn+'/'+d.a).join('|'),box=$('devs');
+ if(sig!==S.devSig){S.devSig=sig;
+  box.innerHTML=s.d.map(d=>`<div class="dv" id="dv${d.i}" onclick="selDev(${d.i})"><div class="dvh"><span class="dot"></span><b>${esc(d.mn)}</b><span class="mut" title="address">#${d.a}</span><span class="dva"></span></div><div class="dvv"></div><div class="bar"><i></i></div><div class="dvp dp1"></div><div class="dvp dp2"></div><div class="mut sm dvs" style="margin-top:4px"></div></div>`).join('')||'<div class="card mut">No active slot. Open Settings.</div>';}
+ s.d.forEach(d=>{const e=$('dv'+d.i);if(!e)return;const soc=d.s!==undefined?parseFloat(d.s):null;
+  e.className='dv'+(d.i==S.d?' sel':'');e.querySelector('.dot').className='dot '+(d.on?'on':'off');
+  const pw=d.p===undefined?'– W':(Math.abs(d.p)>=1000?(d.p/1000).toFixed(2)+' kW':d.p+' W');
+  e.querySelector('.dvv').innerHTML=`<b>${d.v!==undefined?d.v:'–'}</b> V <span class="mut">·</span> <b>${d.c!==undefined?d.c:'–'}</b> A <span class="mut">·</span> ${pw}`;
+  e.querySelector('.bar i').style.width=(soc==null?0:Math.max(0,Math.min(100,soc)))+'%';
+  const al=e.querySelector('.dva');if(d.na===undefined){al.textContent='';al.className='dva';}else{al.textContent=d.na?d.na+' alarm'+(d.na>1?'s':''):'no alarm';al.className='dva '+(d.na?'bad':'ok');}
+  const dl=d.cmx!==undefined?Math.round((parseFloat(d.cmx)-parseFloat(d.cmn))*1000):null;
+  e.querySelector('.dp1').innerHTML=`<span>SOC <b>${soc==null?'–':soc+' %'}</b></span><span>SOH <b>${d.h!==undefined?d.h+' %':'–'}</b></span>`+(dl==null?'':`<span>Δ <b style="color:${dl>50?'var(--red)':dl>20?'var(--amb)':'var(--grn)'}">${dl} mV</b></span>`);
+  e.querySelector('.dp2').innerHTML=d.cmx===undefined?'':`<span class="mut">Cell</span><span title="min (cell ${d.imn})">min <b>${d.cmn}</b></span><span title="max (cell ${d.imx})">max <b>${d.cmx}</b></span><span>avg <b>${d.cav}</b></span>`;
+  e.querySelector('.dvs').textContent=`${d.on?'online':(d.ok?'offline':'waiting')}`+(d.on&&d.lt?' · summary only (click to read all)':'');});
+ $('bus').textContent=`TX ${s.tx} · RX ${s.rx} · timeout ${s.to} · error ${s.er}`;$('ip').innerHTML=esc(s.ip)+(s.rs?` · <span title="WiFi signal">${sigH(s.rs)}</span>`:' · <span style="color:var(--amb)">AP mode</span>');tabs();}
+
+function K(x,k){const a=x.k&&x.k[k];if(!a||a[0]===-32768||a[0]===-2147483648)return null;const ar=Array.isArray(a[0]);return{r:a[0],p:a[1],u:a[2],v:ar?a[0].map(e=>e/Math.pow(10,a[1])):a[0]/Math.pow(10,a[1]),ar:ar};}
+function ring(p,st){const r=58,c=2*Math.PI*r,q=p==null?0:Math.max(0,Math.min(100,p)),o=c*(1-q/100),col=q<20?'var(--red)':q<50?'var(--amb)':'var(--grn)';
+ return `<svg viewBox="0 0 150 150" class="ring"><circle cx="75" cy="75" r="${r}" class="rbg"/><circle cx="75" cy="75" r="${r}" class="rfg" style="stroke:${col};stroke-dasharray:${c.toFixed(1)};stroke-dashoffset:${o.toFixed(1)}"/><text x="75" y="78" class="rt">${p==null?'–':(Math.round(p*10)/10)}<tspan class="ru">%</tspan></text><text x="75" y="100" class="rs">SOC</text></svg>`;}
+const f=(x,n)=>x==null?null:x.v.toFixed(n==null?x.p:n);
+function tile(t,v,u,sub,cls){if(v==null)return'';return `<div class="kt ${cls||''}"><div class="kl">${t}</div><div class="kv">${v}<small>${u||''}</small></div>${sub?`<div class="ks">${sub}</div>`:''}</div>`;}
+function bcls(s){const l=s[1];if(/alarm|protect|fault|abnormal|fail|error/i.test(l)&&s[2]!=0)return'b-bad';
+ if(/^(disable|limit|interrupt)/i.test(l)||/interruption/i.test(l))return'b-warn';
+ if(/^(close|closed|on|allowed|normal|enabled?|start|started|full|connect|presence|recovery|recover|charging|discharg)/i.test(l))return'b-ok';return'';}
+function cellPanel(x){const CV=K(x,4),CT=K(x,5),BAL=K(x,13),DCR=K(x,16),BC=K(x,20);
+ const modes=[['v','Voltage',CV,'Cell Voltage'],['r','DCR',DCR,'DC Resistance'],['b','Balance',BC,'Balance Capacity'],['t','Temperature',CT,'Temperature Sensor']].filter(m=>m[2]&&m[2].ar&&m[2].v.length);
+ if(!modes.length)return'<div class="card mut">No cell data yet</div>';
+ if(!modes.find(m=>m[0]==S.cm))S.cm=modes[0][0];
+ const md=modes.find(m=>m[0]==S.cm),D=md[2],a=D.v,n=a.length;let mx=0,mn=0,sum=0;a.forEach((v,i)=>{if(v>a[mx])mx=i;if(v<a[mn])mn=i;sum+=v;});
+ const avg=sum/n,unit=S.cm=='v'?'V':S.cm=='t'?'°C':S.cm=='b'?(D.u||'mAh'):(D.u||'mΩ'),dp=S.cm=='v'?3:D.p,dl=a[mx]-a[mn];
+ const lbl=i=>(S.cm=='t'?'NTC ':'Cell ')+(i+1);
+ const seg=modes.map(m=>`<button class="${m[0]==S.cm?'on':''}" onpointerdown="S.cm='${m[0]}';tick(1)">${m[1]}</button>`).join('');
+ let st=`<span>Max <b>${a[mx].toFixed(dp)}</b> <span class="mut">${lbl(mx)}</span></span><span>Min <b>${a[mn].toFixed(dp)}</b> <span class="mut">${lbl(mn)}</span></span><span>Average <b>${avg.toFixed(dp)}</b></span>`;
+ const balOn=S.cm=='v'&&BAL&&BAL.ar;
+ if(S.cm=='v'){const mv=dl*1000;st+=`<span>Delta <b style="color:${mv>50?'var(--red)':mv>20?'var(--amb)':'var(--grn)'}">${mv.toFixed(0)} mV</b></span>`;
+  if(balOn)st+=BAL.r.some(Boolean)?`<span style="color:var(--amb)">⚖ Balancing: ${BAL.r.map((b,i)=>b?(i+1):'').filter(Boolean).join(', ')}</span>`:'<span class="mut">No cell balancing</span>';}
+ else if(S.cm=='b')st+=`<span>Total <b>${sum.toFixed(dp)}</b> ${esc(unit)}</span>`;
+ let h=`<div class="card cellp"><div class="ch"><h3>${md[3]} (${n})${unit?' · <span style="text-transform:none">'+esc(unit)+'</span>':''}</h3><div class="seg">${seg}</div></div><div class="stats">${st}</div><div class="cells ${S.cm=='t'?'few':''}">`;
+ a.forEach((v,i)=>{let c='';
+  if(S.cm=='v'||S.cm=='t'){if(dl>0&&i==mx)c='mx';else if(dl>0&&i==mn)c='mn';}
+  else if(S.cm=='r'){if(dl>0&&i==mx)c='hi';else if(dl>0&&i==mn)c='lo';}
+  else if(S.cm=='b'&&v>0)c='act';
+  const w=S.cm=='v'?Math.max(3,Math.min(100,(v-2.8)/(3.65-2.8)*100)):(a[mx]>0?Math.max(3,v/a[mx]*100):3);
+  const bal=balOn&&BAL.r[i];
+  h+=`<div class="cell ${c} ${bal?'bl':''}"><div class="n">${lbl(i)}</div><div class="v">${v.toFixed(dp)}</div><div class="b"><i style="width:${w}%"></i></div>${balOn?(bal?'<div class="bs on">⚖ BALANCING</div>':'<div class="bs">IDLE</div>'):''}</div>`;});
+ return h+'</div></div>';}
+function drawDash(d,x){const m=$('main');
+ if(x.m<0){m.innerHTML='<div class="card">Detecting battery model at address '+d.a+'…</div>';return;}
+ if(!x.k||!Object.keys(x.k).length){m.innerHTML=`<div class="card"><h3>${esc(d.mn)} · address ${d.a}</h3>${d.on?'Waiting for real-time data…':'No reply from the battery yet. Check A/B wiring, address and 9600 baud.'}<div class="mut sm" style="margin-top:6px">Timeout: ${d.to} · error: ${d.er}</div></div>`;return;}
+ const V=K(x,1),I=K(x,2),SOC=K(x,3),SOH=K(x,6),CY=K(x,7),ET=K(x,8),BT=K(x,9),CAP=K(x,10),RC=K(x,11),RD=K(x,12),PT=K(x,14),RAT=K(x,17),ED=K(x,18),EC=K(x,19),CT=K(x,5);
+ const cur_=I?I.v:0,st=cur_>0.05?['chg','▲ Charging']:cur_<-0.05?['dis','▼ Discharging']:['idl','● Idle'];
+ const stLab=(x.st||[]).find(s=>/^(Battery status|BMS charging and discharging status)$/.test(s[0]));
+ const pw=V&&I?V.v*I.v:null,pws=pw==null?null:(Math.abs(pw)>=1000?(pw/1000).toFixed(2):pw.toFixed(0)),pwu=pw!=null&&Math.abs(pw)>=1000?'kW':'W';
+ const rem=cur_>0.05?(RC&&RC.r):(cur_<-0.05?(RD&&RD.r):null);
+ const tmax=CT&&CT.ar&&CT.v.length?Math.max(...CT.v):null;
+ let h=`<div class="dg"><div class="dl">
+ <div class="card hero2">${ring(SOC?SOC.v:null)}<div class="hv"><div class="state ${st[0]}">${st[1]}</div>
+  <div class="big">${f(V)||'–'}<small>V</small></div>
+  <div class="hr"><span><b class="${st[0]}">${I?(I.v>0?'+':'')+I.v.toFixed(I.p):'–'}</b> A</span><span><b>${pws==null?'–':pws}</b> ${pwu}</span></div>
+  <div class="mut sm">${stLab?esc(stLab[1])+' · ':''}${esc(d.sn||d.mn)} · #${d.a}</div><div class="age">updated ${dur(x.age)} ago</div></div></div>
+ <div class="card alc"><h3>Active Alarms</h3>${(x.al||[]).length?x.al.map(a=>`<div class="alm"><i></i><div><b>${esc(a[0])}</b><div class="mut sm">${esc(a[1])}</div></div></div>`).join(''):'<div class="ok">✔ No active alarms</div>'}</div>
+ </div><div class="dr"><div class="kpi">
+ ${tile('SOH',f(SOH),'%')}${tile('Cycles',f(CY),'')}${tile('Available Capacity',f(CAP),CAP?CAP.u:'')}${tile('Rated Capacity',f(RAT),RAT?RAT.u:'')}
+ ${tile('Ambient Temp',f(ET),'°C')}${tile('Board Temp',f(BT),'°C')}${tile('Pack Temp',f(PT),'°C')}${tile('Max Cell Temp',tmax==null?null:tmax.toFixed(CT.p),'°C')}
+ ${tile(cur_<-0.05?'Remaining Discharge':'Remaining Charge',rem==null?null:hm(rem),'',null)}
+ ${tile('Discharge Energy',f(ED),ED?ED.u:'')}${tile('Charge Energy',f(EC),EC?EC.u:'')}
+ </div>${cellPanel(x)}</div></div>`;
+ const sts=x.st||[],quiet=s=>bcls(s)!='b-bad'&&/^(normal|false)$/i.test(s[1]);
+ const show=sts.filter(s=>S.all||!quiet(s)),hid=sts.length-show.length;
+ h+=`<div class="row2"><div class="card"><div class="ch"><h3>Status</h3>${hid?`<a href="#" class="sm" style="color:var(--acc)" onpointerdown="S.all=1;tick(1)" onclick="return false">+${hid} Normal/False</a>`:(S.all&&sts.length?`<a href="#" class="sm" style="color:var(--acc)" onpointerdown="S.all=0;tick(1)" onclick="return false">hide normal</a>`:'')}</div><div class="kvg" data-k="st">${show.map(s=>`<div class="kr"><span>${esc(s[0])}</span><span class="bd ${bcls(s)}">${esc(s[1])}</span></div>`).join('')||'<span class="mut">–</span>'}</div></div>`;
+ const nv=(x.nv||[]).filter(r=>!(r[1]>=9999&&/time/i.test(r[0])&&/min/i.test(r[3])));
+ h+=`<div class="card"><h3>Other Data</h3><div class="kvl" data-k="nv">${nv.map(r=>`<div class="kr"><span>${esc(r[0])}</span><b>${sc(r[1],r[2])} <small class="mut">${esc(r[3])}</small></b></div>`).join('')||'<span class="mut">–</span>'}</div></div></div>`;
+ const keep={};m.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=e.scrollTop);
+ m.innerHTML=h;
+ m.querySelectorAll('[data-k]').forEach(e=>{if(keep[e.dataset.k])e.scrollTop=keep[e.dataset.k];});}
+
+const MAINRX=/max charge current|^maximum discharge current$|over-?current (alarm|protection) threshold/i;
+function setVal(r){const v=r[6];if(v==null)return null;if(typeof v=='string')return v;const m=opt(r[4]);if(m&&m[v]!==undefined)return m[v]+' ('+v+')';return sc(v,r[3]);}
+function setInput(r){const id='nv'+r[0],m=opt(r[4]);
+ if(m)return `<select id="${id}">`+Object.keys(m).map(k=>`<option value="${esc(k)}" ${String(r[6])===k?'selected':''}>${esc(m[k])} (${esc(k)})</option>`).join('')+'</select>';
+ const ph=r[7]==1?'text, max '+r[8]+' chars':(r[7]==2?'YYYY-MM-DD':(r[5]||''));
+ return `<input id="${id}" placeholder="${esc(ph)}" style="width:140px">`;}
+const WGN={0:'System Parameter',1:'Specific Parameter',4:'Net Parameter',5:'Fault Record'};
+function setRow(r,i){const ro=r[7]==3;
+ return `<tr id="sr${r[0]}"><td class="mut">${i+1}</td><td>${esc(r[1])}</td><td class="v" id="cv${r[0]}">${setVal(r)==null?'<span class="mut">–</span>':esc(setVal(r))}</td><td class="mut">${esc(r[2])}</td><td class="mut sm">${esc(r[5])}</td><td>${ro?'<span class="mut sm">read only</span>':setInput(r)}</td><td>${ro?'':`<button class="g" onclick="doSet(${r[0]})">Set</button>`}</td></tr>`;}
+async function drawSet(d){if(!$('tbl'))return;if(!d||d.m<0){$('tbl').innerHTML='<div class="card mut">Waiting for model detection…</div>';return;}
+ const x=await J(`/api/setlist?d=${d.i}`);if(stale()||!$('tbl')||x.m!=d.m)return;
+ S.we=x.we;S.ctl=x.ct;const we=$('wen');if(we)we.checked=!!x.we;
+ S.sr={};x.r.forEach(r=>S.sr[r[0]]=r);
+ const sig=d.i+':'+S.wg+':'+S.adv+':'+x.r.map(r=>r[0]).join(',');
+ if(sig===S.setSig){x.r.forEach(r=>{const c=$('cv'+r[0]);if(c){const t=setVal(r);c.innerHTML=t==null?'<span class="mut">–</span>':esc(t);}});return;}
+ S.setSig=sig;
+ const wgs=[0,1,4,5].filter(g=>x.r.some(r=>(r[11]||0)==g));if(!wgs.includes(S.wg))S.wg=wgs[0]||0;
+ const sub=`<div class="sub">${wgs.map(g=>`<button class="${g==S.wg?'on':''}" onpointerdown="S.wg=${g};S.setSig=null;S.last=0;tick(1)">${WGN[g]} (${x.r.filter(r=>(r[11]||0)==g).length})</button>`).join('')}</div>`;
+ const rows=x.r.filter(r=>(r[11]||0)==S.wg);
+ const main=S.wg==0?rows.filter(r=>MAINRX.test(r[1])):[];
+ const head='<thead><tr><th style="width:40px">#</th><th>Parameter</th><th>Current</th><th>Unit</th><th>Range</th><th>New value</th><th></th></tr></thead>';
+ const ac=S.wg!=0?'':(x.ac?`<div class="card" style="margin-bottom:10px"><h3>Battery address</h3><div class="tool" style="margin:0"><span>Current address <b>${d.a}</b> → new</span><input type="number" id="nadr" min="1" max="32" style="width:80px"><button class="g" onclick="doAddr()">Change address</button></div>
+ <div class="mut sm" style="margin-top:6px">Moves this battery to a new address, the same way as ZTE BMS Tool. Use an address that no other battery of the same type uses. The slot follows automatically.</div><pre id="ares" class="mono sm" style="white-space:pre-wrap;margin:8px 0 0"></pre></div>`:'<div class="card mut sm" style="margin-bottom:10px">ZTE BMS Tool has no address change for this model.</div>');
+ const ct=S.adv?(x.ct.length?`<div class="card" style="margin-bottom:10px"><h3>Control commands</h3><div class="ctl">${x.ct.slice().sort((a,b)=>a[2]-b[2]).map(c=>`<button class="g${c[2]?' dz':''}" onclick="doCtl(${c[0]},${c[2]})">${c[2]?'⚠ ':''}${esc(c[1])}</button>`).join('')}</div><div class="mut sm" style="margin-top:6px">Sent once to this battery only. <b>Battery Indicator</b> makes the LED of this battery blink so you can find it in the rack. Buttons marked ⚠ change how the battery works; use them only if you know what they do.</div><pre id="cres" class="mono sm" style="white-space:pre-wrap;margin:8px 0 0"></pre></div>`:'<div class="card mut sm" style="margin-bottom:10px">No control commands for this model in ZTE BMS Tool.</div>'):'';
+ const note=S.wg==1?'<div class="card sm" style="margin-bottom:10px;border-color:#6b4b10;color:#fcd34d">Specific parameters hold factory and identity data (SOH, capacity, cycle count, PACK codes, cell dates, anti-theft). Changing them can make the SOC/SOH calculation wrong. Write only to correct a known value.</div>':'';
+ $('tbl').innerHTML=sub+ct+ac+note+(main.length?`<div class="card" style="margin-bottom:10px"><h3>Main parameters</h3><div class="tw"><table class="st">${head}<tbody>${main.map(setRow).join('')}</tbody></table></div></div>`:'')+
+  `<div class="card"><h3>${WGN[S.wg]} (${rows.length})</h3><div class="tw"><table class="st">${head}<tbody>${rows.filter(r=>!main.includes(r)).map(setRow).join('')}</tbody></table></div></div>`;
+ setFilter();}
+function setFilter(){const q=(S.q||'').toLowerCase();document.querySelectorAll('#tbl tr[id^=sr]').forEach(tr=>{const r=S.sr[tr.id.slice(2)];tr.style.display=!q||(r&&r[1].toLowerCase().includes(q))?'':'none';});}
+async function doAddr(){const d=cur();if(!d)return;const na=+$('nadr').value;
+ if(!S.we){setMsg('Turn on "Enable writing" first','bad');return;}
+ if(!(na>=1&&na<=32)){setMsg('Address must be 1..32','bad');return;}
+ if(!confirm(`Change the address of ${d.mn} from ${d.a} to ${na}?\n\nThe battery will stop answering at address ${d.a}. Make sure no other ${d.mn} on this bus already uses address ${na}.`))return;
+ const res=await fetch(`/api/addr?d=${d.i}&a=${na}`,{cache:'no-store'});const t=await res.text();if(!res.ok){setMsg(t,'bad');return;}
+ setMsg('Changing address…','warn');
+ for(let k=0;k<40;k++){await new Promise(z=>setTimeout(z,400));const s=await J('/api/addr');if($('ares'))$('ares').textContent=s.r;if(s.st!=1){setMsg(s.st==2?'Address changed':'Address change failed',s.st==2?'ok':'bad');S.setSig=null;S.devSig=null;return;}}
+ setMsg('No result yet, check the Log','bad');}
+async function setWen(on){if(on&&!confirm('Enable writing parameters to the battery?\n\nWrong values can disable charging/discharging or trigger protections. Writing turns off again after the ESP32 restarts.')){$('wen').checked=false;return;}
+ const r=await TX('/api/wen?on='+(on?1:0));S.we=r=='1';$('wen').checked=S.we;setMsg(S.we?'Writing ENABLED':'Writing disabled',S.we?'warn':'ok');}
+async function doCtl(ci,dg){const d=cur();if(!d)return;const c=(S.ctl||[]).find(z=>z[0]==ci);const nm=c?c[1]:'command';
+ if(!S.we){setMsg('Enable writing first','bad');return;}
+ if(!confirm(`Send "${nm}" to ${d.mn} #${d.a}?`))return;
+ if(dg&&!confirm(`"${nm}" changes how the battery works.\n\nAre you really sure?`))return;
+ const res=await fetch(`/api/ctl?d=${d.i}&i=${ci}`,{cache:'no-store'});const t=await res.text();if(!res.ok){setMsg(t,'bad');return;}
+ setMsg('Sending '+nm+'…','warn');
+ for(let k=0;k<30;k++){await new Promise(z=>setTimeout(z,300));const s=await J('/api/setst');if(s.st>=3){const ok=s.st==3&&s.rtn==0;
+  if($('cres'))$('cres').textContent=`${nm}: ${s.msg}\nTX ${s.f}`;setMsg(ok?nm+' sent (RTN 00)':nm+': '+s.msg,ok?'ok':'bad');return;}}
+ setMsg('No answer','bad');}
+function setMsg(t,c){const m=$('smsg');if(m){m.textContent=t;m.className='msg '+(c||'');}}
+async function doSet(si){const d=cur(),r=S.sr[si];if(!d||!r)return;
+ if(!S.we){setMsg('Turn on "Enable writing" first','bad');return;}
+ const el=$('nv'+si),v=el?el.value.trim():'';if(!v){setMsg('Enter a new value for '+r[1],'bad');return;}
+ if(r[7]==0&&!opt(r[4])){const n=Number(v);if(!isFinite(n)){setMsg('Not a number','bad');return;}
+  const m=/^\s*(-?[\d.]+)\s*~\s*(-?[\d.]+)\s*$/.exec(r[5]||'');if(m&&(n<+m[1]||n>+m[2])){setMsg(`${r[1]}: ${v} is outside ${r[5]}`,'bad');return;}}
+ const shown=opt(r[4])?(opt(r[4])[v]+' ('+v+')'):v+' '+(r[2]||'');
+ if(!confirm(`Write to ${d.mn} (address ${d.a}):\n\n${r[1]}\ncurrent: ${setVal(r)==null?'–':setVal(r)} ${r[2]||''}\nnew: ${shown}\n\nContinue?`))return;
+ const res=await fetch(`/api/setp?d=${d.i}&s=${si}&v=${encodeURIComponent(v)}`,{cache:'no-store'});const t=await res.text();
+ if(!res.ok){setMsg(t,'bad');return;}
+ setMsg('Sending…','warn');
+ for(let k=0;k<30;k++){await new Promise(z=>setTimeout(z,300));const s=await J('/api/setst');if(s.st>=3){
+  $('sres').textContent=`${r[1]} = ${shown}\nTX ${s.f}\n${s.msg}`;setMsg(s.rtn==0?'Written. Reading back…':s.msg,s.rtn==0?'ok':'bad');S.last=0;S.setSig=null;return;}}
+ setMsg('No result yet, check the Log','bad');}
+
+async function drawList(d){const g=+S.tab.slice(1);if(!$('tbl'))return;
+ if(!d||d.m<0){$('tbl').innerHTML='<div class="card mut">Waiting for model detection…</div>';return;}
+ if(g==3)return drawAttr(d);
+ const key=d.m+'_'+g;if(!S.meta[key])S.meta[key]=(await J(`/api/meta?m=${d.m}&g=${g}`)).r;
+ const meta=S.meta[key],val=await J(`/api/val?d=${d.i}&g=${g}`);if(stale()||val.m!=d.m||!$('tbl'))return;
+ const rows=[];meta.forEach((r,i)=>{const v=val.v[i];
+  if(Array.isArray(v)){if(!v.length)rows.push([r[0],'(0 elements)',r[1],r[4],0]);v.forEach((e,j)=>rows.push([r[0]+' '+(j+1),fv(e,r[2],r[3]),r[1],r[4],e!=0]));}
+  else rows.push([r[0],fv(v,r[2],r[3]),r[1],r[4],typeof v=='number'&&v!=0]);});
+ S.rows=rows;rtab();}
+function rtab(){if(!$('tbl'))return;const q=S.q.toLowerCase(),al=S.tab=='g1';let n=0,act=0;
+ const h=S.rows.map(r=>{if(al&&r[4])act++;if(q&&!r[0].toLowerCase().includes(q))return'';if(al&&S.act&&!r[4])return'';n++;
+  return `<tr class="${al&&r[4]?'act':''}"><td class="mut">${n}</td><td>${esc(r[0])}</td><td class="v">${r[1]==null?'<span class="mut">–</span>':esc(r[1])}</td><td class="mut">${esc(r[2])}</td></tr>`;}).join('');
+ $('tbl').innerHTML=`<div class="tw"><table><thead><tr><th style="width:44px">#</th><th>Name</th><th>Value</th><th>Unit</th></tr></thead><tbody>${h||'<tr><td colspan="4" class="mut">No data</td></tr>'}</tbody></table></div>`;
+ if($('cnt'))$('cnt').textContent=n+' points'+(al?' · '+act+' active':'');}
+async function drawAttr(d){const x=await J(`/api/attr?d=${d.i}`);if(stale()||!$('tbl'))return;
+ $('tbl').innerHTML=`<div class="tw"><table><thead><tr><th style="width:44px">#</th><th>Alarm</th><th>Alarm level</th><th>Dry contact</th></tr></thead><tbody>${x.r.map((r,i)=>`<tr><td class="mut">${i+1}</td><td>${esc(r[0])}</td><td class="v">${r[1]==null?'<span class="mut">–</span>':esc(r[1])}</td><td class="v">${r[2]==null?'<span class="mut">–</span>':esc(r[2])}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">No data</td></tr>'}</tbody></table></div>`;}
+async function drawCmds(d){if(!$('tbl'))return;if(!d||d.m<0){$('tbl').innerHTML='<div class="card mut">Waiting for model detection…</div>';return;}
+ const x=await J(`/api/cmds?d=${d.i}`);if(stale()||!$('tbl'))return;
+ $('tbl').innerHTML=`<div class="tw"><table><thead><tr><th>CID2</th><th>Command</th><th>Class</th><th>Status</th><th>Last OK</th><th>Bytes</th><th>Raw INFO (hex)</th><th></th></tr></thead><tbody>${x.r.map(r=>{
+  const s=r.r==0?'<span class="tag o">OK</span>':r.r>0?`<span class="tag w">RTN ${r.r.toString(16).toUpperCase().padStart(2,'0')}</span>`:(r.t<0?'<span class="tag">not yet</span>':(r.f?'<span class="tag e">timeout</span>':'<span class="tag">waiting</span>'));
+  const hx=r.x.replace(/(..)/g,'$1 ').trim();
+  return `<tr><td class="mono"><b>${r.c}</b></td><td class="mono sm">${esc(r.n)}</td><td>${CLS[r.k]}</td><td>${s}${r.u&&r.r!=0?' <span class="mut sm">(paused)</span>':''}</td><td class="mut">${dur(r.a)}</td><td>${r.l}${r.h?' <span class="mut sm">(hdr '+r.h+')</span>':''}</td><td>${r.x?`<details ${S.open[r.c]?'open':''} ontoggle="S.open['${r.c}']=this.open"><summary class="mono">${hx.slice(0,36)}${hx.length>36?'…':''}</summary><pre class="mono sm">${hx}</pre></details>`:'<span class="mut">–</span>'}</td><td><button class="g" onpointerdown="rd(${r.i})">Read</button></td></tr>`;}).join('')}</tbody></table></div>`;}
+async function drawLog(){const x=await J('/api/log?s='+S.logS);S.logS=x.s;const p=$('logp');if(!p||S.logP||!x.l.length)return;
+ const atEnd=p.scrollTop+p.clientHeight>=p.scrollHeight-20;
+ p.insertAdjacentHTML('beforeend',x.l.map(l=>{const c=/ TX /.test(l)?'lt':/ RX /.test(l)?'lr':/ (!!|--) /.test(l)?'le':'';return `<div class="${c}">${esc(l)}</div>`;}).join(''));
+ while(p.childNodes.length>500)p.removeChild(p.firstChild);if(atEnd)p.scrollTop=p.scrollHeight;}
+
+async function cfg(){const m=$('main');m.innerHTML='<div class="mut">Loading…</div>';const c=await J('/api/cfg');
+ const ms=v=>`<option value="-1" ${v==-1?'selected':''}>Auto (detect)</option>`+c.models.map((n,i)=>`<option value="${i}" ${v==i?'selected':''}>${n}</option>`).join('');
+ m.innerHTML=`<div class="card"><h3>Battery slots on the RS485 bus</h3><table><thead><tr><th>Slot</th><th>Enabled</th><th>Address</th><th>Model</th><th>VER (hex)</th></tr></thead><tbody>${c.d.map((d,i)=>`<tr><td>${i+1}</td><td><input type="checkbox" id="e${i}" ${d[0]?'checked':''}></td><td><input type="number" id="a${i}" min="1" max="254" value="${d[1]}" style="width:90px"></td><td><select id="m${i}">${ms(d[2])}</select></td><td><input id="v${i}" value="${d[3]?d[3].toString(16).toUpperCase().padStart(2,'0'):''}" placeholder="auto" maxlength="2" style="width:64px" class="mono"></td></tr>`).join('')}</tbody></table>
+ <p class="sm" style="color:#fcd34d">RS485 at 9600 baud handles about 5 requests per second. Every extra battery makes each one update more slowly: with 10 batteries the card summary of each battery refreshes about every 10 s, with 32 about every 30–40 s. The battery you open gets every second request.</p></div>
+ <div class="grid" style="margin-top:10px">
+ <div class="card"><h3>Max slots</h3><input type="number" id="nd" min="1" max="${c.mx}" value="${c.nd}"><div class="mut sm" style="margin-top:6px">1–${c.mx}. Save, then the slot table grows/shrinks.</div></div>
+ <div class="card"><h3>Read all data when ≤</h3><input type="number" id="fa" min="0" max="${c.mx}" value="${c.fa}"><div class="mut sm" style="margin-top:6px">active batteries. With more, only the opened battery is read fully; the others give only the card summary.</div></div>
+ <div class="card"><h3>RT interval (ms)</h3><input type="number" id="i0" value="${c.iv[0]}"></div>
+ <div class="card"><h3>Alarm interval (ms)</h3><input type="number" id="i1" value="${c.iv[1]}"></div>
+ <div class="card"><h3>Param/info interval (ms)</h3><input type="number" id="i2" value="${c.iv[2]}"></div>
+ <div class="card"><h3>Extra interval (ms)</h3><input type="number" id="i3" value="${c.iv[3]}"><label class="sm" style="display:block;margin-top:8px"><input type="checkbox" id="ex" ${c.ex?'checked':''}> poll Extra commands (not used by ZTE BMS Tool)</label></div>
+ <div class="card"><h3>Request INFO</h3><select id="im"><option value="0" ${c.im==0?'selected':''}>FF (like the tool)</option><option value="1" ${c.im==1?'selected':''}>battery address</option><option value="2" ${c.im==2?'selected':''}>empty</option></select></div>
+ </div>
+ <div class="card" style="margin-top:10px"><h3>Scan for a battery that does not reply</h3><div class="tool"><span>Address</span><input type="number" id="sca" value="1" min="1" max="239" style="width:80px"><button class="g" onclick="scan()">▶ Start scan (~40 s)</button><button class="g" onclick="TX('/api/scan?stop=1')">■ Stop</button><span class="mut sm" id="scp"></span></div>
+ <div id="scs"></div></div>
+ <div class="tool" style="margin-top:12px"><button class="b" onclick="save()">Save</button><button class="g" onclick="if(confirm('Restart the ESP32?'))TX('/api/restart')">Restart ESP32</button><span class="msg" id="msg"></span></div>`;}
+async function scan(){await TX('/api/scan?a='+$('sca').value);S.scan=1;}
+async function scanSt(){const x=await J('/api/scan');if($('scr'))$('scr').textContent=x.r;if($('scp'))$('scp').textContent=x.on?('scanning… '+Math.round(x.i*100/x.n)+' %'):'';S.scan=x.on;
+ const e=$('scs');if(!e)return;if(!x.r){e.innerHTML='';return;}
+ if(x.on){e.innerHTML='<div class="mut sm">Looking for batteries at address '+x.a+'…</div>';return;}
+ e.innerHTML=`<div class="mut sm" style="margin-bottom:6px">Result for address <b>${x.a}</b>:</div>`+x.s.map(r=>`<div style="display:flex;gap:10px;align-items:center;margin:4px 0">${r[1]?'<b style="color:var(--grn)">✓</b>':'<b style="color:var(--mut)">✗</b>'}<span><b>${esc(r[0])}</b> ${r[1]?'found':'<span class="mut">not found</span>'}${r[3]?` <span class="mut sm">(${esc(r[3])})</span>`:''}</span>${r[1]?`<button class="g" style="padding:2px 10px;font-size:12px" onclick="scanUse(${x.a},${r[2]})">Put in a free slot</button>`:''}</div>`).join('');}
+function scanUse(a,m){let i=-1;for(let k=0;k<32&&$('e'+k);k++){if($('e'+k).checked&&+$('a'+k).value==a&&+$('m'+k).value==m){$('msg').textContent='Slot '+(k+1)+' already has it';$('msg').className='msg ok';return;}}
+ for(let k=0;k<32&&$('e'+k);k++)if(!$('e'+k).checked){i=k;break;}
+ if(i<0){$('msg').textContent='No free slot: raise Max slots first';$('msg').className='msg bad';return;}
+ $('e'+i).checked=true;$('a'+i).value=a;$('m'+i).value=m;$('v'+i).value='';$('a'+i).scrollIntoView({block:'center'});
+ $('msg').textContent='Slot '+(i+1)+' filled in. Press Save.';$('msg').className='msg warn';}
+async function save(){let q=[];for(let i=0;i<32;i++)if($('a'+i))q.push(`e${i}=${$('e'+i).checked?1:0}&a${i}=${$('a'+i).value}&m${i}=${$('m'+i).value}&v${i}=${$('v'+i).value}`);
+ for(let i=0;i<4;i++)q.push(`i${i}=${$('i'+i).value}`);q.push('nd='+$('nd').value,'fa='+$('fa').value,'ex='+($('ex').checked?1:0),'im='+$('im').value);
+ const r=await TX('/api/save?'+q.join('&'));S.meta={};S.last=0;S.devSig=null;await cfg();$('msg').textContent=r;$('msg').className='msg ok';}
+
+// ---------------------------------------------------------------- MQTT
+async function drawMqtt(){const c=await J('/api/mqtt');if(stale()||!$('mqp'))return;
+ const st=c.con?`<b style="color:var(--grn)">connected</b>`:(c.en?`<b style="color:var(--amb)">${esc(c.st)}</b>`:'<span class="mut">disabled</span>');
+ const stat=`<span>Status</span><span>${st}</span><span>Topic prefix</span><span class="mono">${esc(c.pre)}#</span><span>Published</span><span>${c.n} messages · ${(c.b/1024).toFixed(0)} KB</span><span>Viewer</span><span>${c.vd?'slot '+c.vd+' · tab '+esc(c.vt):'<span class="mut">nobody</span>'}</span>`;
+ if(S.mqSig){$('mqs').innerHTML=stat;return;}S.mqSig=1;
+ $('mqp').innerHTML=`<div class="row2 w2" style="margin-top:0">
+ <div class="card"><h3>MQTT broker</h3>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:10px"><input type="checkbox" id="qe" ${c.en?'checked':''}> Enable MQTT</label>
+  <div class="kv2" style="align-items:center"><span>Broker</span><select id="qm" onchange="mqPreset(1)">${MQP.map((p,i)=>`<option value="${i}" ${c.m==i?'selected':''}>${p[0]}</option>`).join('')}</select>
+  <span>Server</span><input id="qh" value="${esc(c.h)}" placeholder="broker.emqx.io">
+  <span>Port</span><input id="qp" type="number" value="${c.p}" style="width:110px">
+  <span>User name</span><input id="qu" value="${esc(c.u)}" placeholder="user name">
+  <span>Password</span><span style="display:flex;gap:8px;align-items:center"><input id="qw" type="password" value="${esc(c.pw)}" style="flex:1;min-width:0"><label class="sm" style="white-space:nowrap"><input type="checkbox" onchange="$('qw').type=this.checked?'text':'password'"> show</label></span>
+  <span>Client name</span><input id="qc" oninput="mqLink()" value="${esc(c.c)}" placeholder="baterai_zte_001">
+  <span>Interval (ms)</span><input id="qi" type="number" value="${c.iv}" style="width:110px"></div>
+  <div class="mut sm" id="qmh" style="margin-top:8px"></div>
+  <div class="tool" style="margin:12px 0 0"><button class="b" onclick="mqSave()">Save &amp; reconnect</button><span class="msg" id="qmsg"></span></div></div>
+ <div class="card"><h3>Status</h3><div class="kv2" id="mqs">${stat}</div>
+  <div style="margin-top:14px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn2)">
+  <div style="font-weight:600;margin-bottom:6px">🌐 Online monitor</div>
+  <a id="mqlink" href="#" target="_blank" class="mono" style="color:var(--acc);word-break:break-all"></a>
+  <ol class="sm" style="margin:8px 0 0;padding-left:18px;line-height:1.6">
+   <li>Open the link above (phone or PC, from anywhere).</li>
+   <li>Enter the client name <b class="mono">${esc(c.c)}</b> (the link already fills it in).</li>
+   <li>If this page uses <b>Public Shiftr.io</b> or <b>Custom</b>, open <b>Advanced ▸ broker</b> there and choose the same broker.</li>
+  </ol></div>
+  <div class="mut sm" style="margin-top:10px">Monitoring only: nothing can be written to the batteries over MQTT. On a public broker anyone who knows the client name can read the data; use your own broker (Custom) for privacy.</div></div></div>`;mqPreset(0);}
+const MQURL='https://teguhsakura.github.io/ztebmsmon/';
+function mqLink(){const e=$('mqlink');if(!e)return;const m=+$('qm').value,u=MQURL+'?c='+encodeURIComponent($('qc').value.trim())+(m==1?'&b=1':'');e.href=u;e.textContent=u;}
+function mqPreset(chg){const m=+$('qm').value,p=MQP[m],ro=m<2;
+ if(chg){if(ro){$('qh').value=p[1];$('qu').value=p[2];$('qw').value=p[3];$('qp').value=p[4];}else{['qh','qu','qw','qp'].forEach(i=>$(i).value='');}}
+ ['qh','qu','qw','qp'].forEach(i=>{$(i).readOnly=ro;$(i).style.opacity=ro?.6:1;});
+ $('qmh').textContent=ro?'Public broker: settings are fixed. Choose Custom to use your own broker.':'Enter the server, port, user name and password of your own broker.';mqLink();}
+async function mqSave(){const q=`save=1&en=${$('qe').checked?1:0}&m=${$('qm').value}&h=${encodeURIComponent($('qh').value)}&p=${$('qp').value}&u=${encodeURIComponent($('qu').value)}&pw=${encodeURIComponent($('qw').value)}&c=${encodeURIComponent($('qc').value)}&iv=${$('qi').value}`;
+ const r=await fetch('/api/mqtt?'+q,{cache:'no-store'});$('qmsg').textContent=await r.text();$('qmsg').className='msg '+(r.ok?'ok':'bad');S.mqSig=null;S.last=0;}
+const MQP=[['Public EMQX','broker.emqx.io','emqx','public',1883],['Public Shiftr.io','public.cloud.shiftr.io','public','public',1883],['Custom','','','','']];
+
+// ---------------------------------------------------------------- WiFi
+const vis=t=>esc(t).replace(/ /g,'<span style="color:var(--amb)">␣</span>');   // spasi terlihat
+const rq=r=>r>=-60?['excellent','var(--grn)']:r>=-70?['good','var(--grn)']:r>=-80?['weak','var(--amb)']:['very weak','var(--red)'];
+function sigH(r){const q=rq(r),n=r>=-60?4:r>=-70?3:r>=-80?2:1;return `<span class="sig" style="color:${q[1]}">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}" style="height:${i*3+2}px"></i>`).join('')}</span><b>${r} dBm</b> <span style="color:${q[1]}">${q[0]}</span>`;}
+function wifiPage(){return `<div class="row2 w2" style="margin-top:0">
+ <div class="card"><h3>Current connection</h3><div id="wcur" class="kv2"><span>…</span><span></span></div></div>
+ <div class="card"><h3>Saved home WiFi (used at boot)</h3><div id="wsav" class="kv2"><span>…</span><span></span></div></div></div>
+ <div class="card" style="margin-top:10px"><h3>Change WiFi</h3><div class="tool" style="margin:0">
+ <input id="wss" placeholder="SSID" maxlength="32" style="min-width:200px"><input id="wpw" type="password" placeholder="password (empty = keep saved)" maxlength="63" style="min-width:220px">
+ <label class="sm"><input type="checkbox" onchange="$('wpw').type=this.checked?'text':'password'"> show</label>
+ <button class="b" onclick="wSave(1)">Save &amp; connect now</button><button class="g" onclick="wSave(0)">Save only (after restart)</button><span class="msg" id="wmsg"></span></div>
+ <div class="mut sm" style="margin-top:8px">ESP32 only sees 2.4 GHz networks. "Connect now" leaves the current network: the page will be at the new IP (shown here and on the serial monitor). If it fails within 20 s, the ESP32 opens its own AP so you can come back.</div><pre id="wtry" class="mono sm" style="white-space:pre-wrap;margin:8px 0 0"></pre></div>
+ <div class="card" style="margin-top:10px"><h3>Scan WiFi networks</h3><div class="tool"><button class="g" onclick="wScan()">📡 Scan</button><span class="mut sm" id="wscp"></span></div>
+ <div class="mut sm" style="margin-bottom:8px">Pick the strongest access point of your network. Below about −80 dBm the connection is often lost or fails. Click a row to copy the SSID into the form.</div><div id="wsl"></div></div>`;}
+async function drawWifi(){const w=await J('/api/wifi');if(stale()||!$('wcur'))return;
+ const row=(k,v)=>`<span>${k}</span><span>${v}</span>`;
+ const on=w.st==3;
+ $('wcur').innerHTML=row('Mode',esc(w.mode))+row('Home WiFi',on?`<b style="color:var(--grn)">connected</b> to <b>${esc(w.ssid)}</b>`:`<b style="color:var(--red)">${esc(w.stt)}</b>`)+
+  (on?row('Signal',sigH(w.rssi))+row('Channel',w.ch)+row('IP / gateway',`<span class="mono">${esc(w.ip)} / ${esc(w.gw)}</span>`):'')+
+  (w.ap?row('Own AP',`<b>${esc(w.apss)}</b> · password <span class="mono">${esc(w.appw)}</span>`)+row('AP address',`<span class="mono">http://${esc(w.apip)}/</span> · ${w.apcl} client(s)`):'')+
+  row('MAC',`<span class="mono">${esc(w.mac)}</span>`);
+ const ago=w.rago<0?'':(w.rago<120?w.rago+' s ago':Math.round(w.rago/60)+' min ago');
+ $('wsav').innerHTML=row('SSID',`<b class="mono">"${vis(w.css)}"</b> <span class="mut sm">(${w.css.length} chars)</span>${S.wsim?`<div class="sm" style="color:var(--amb)">Not in the scan, but "${vis(S.wsim)}" is. Wrong letter case or a space?</div>`:''}`)+
+  row('Password',`<span class="mono">${S.wshow?'"'+vis(w.cpw)+'"':'•'.repeat(Math.min(w.cpw.length,16))}</span> <span class="mut sm">(${w.cpw.length} chars)</span> <button class="g" style="padding:2px 10px;font-size:12px" onclick="S.wshow=!S.wshow;S.last=0;tick(1)">${S.wshow?'Hide':'Unhide'}</button>`)+
+  row('Last disconnect',w.rs?`<b style="color:var(--amb)">${esc(w.rst)}</b> <span class="mut sm">(code ${w.rs}, ${ago})</span>`:'<span class="mut">none</span>')+
+  (w.boot?row('At boot',`<span style="color:var(--amb)">${esc(w.boot)}</span>`):'');
+ if(!S.wfSig){S.wfSig=1;if(!$('wss').value)$('wss').value=w.css;}
+ if(w.try&&$('wtry'))$('wtry').textContent=w.try==1?'Connecting…':w.tryr;
+ if(S.wsc){const x=await J('/api/wscan');if(stale()||!$('wsl'))return;
+  if(x.n==-1){$('wscp').textContent='scanning…';}
+  else{S.wsc=0;$('wscp').textContent=x.n>=0?x.n+' networks':'scan failed';
+   const r=(x.r||[]).slice().sort((a,b)=>b[1]-a[1]);
+   const nm=z=>z.trim().toLowerCase();S.wsim=r.some(n=>n[0]==w.css)?'':((r.find(n=>n[0]&&nm(n[0])==nm(w.css))||[''])[0]);
+   $('wsl').innerHTML=r.length?`<div class="tw"><table><thead><tr><th>SSID</th><th>Signal</th><th>Ch</th><th>Security</th><th>BSSID</th></tr></thead><tbody>${r.map(n=>`<tr style="cursor:pointer" onclick="$('wss').value=this.dataset.s;$('wpw').focus()" data-s="${esc(n[0])}"><td>${n[0]?esc(n[0]):'<span class="mut">(hidden)</span>'}${n[0]==w.css?' <span class="tag o">saved</span>':''}${on&&n[0]==w.ssid&&n[2]==w.ch?' <span class="tag o">connected</span>':''}</td><td>${sigH(n[1])}</td><td>${n[2]}</td><td>${n[3]?'WPA':'<span style="color:var(--amb)">open</span>'}</td><td class="mono sm mut">${esc(n[4])}</td></tr>`).join('')}</tbody></table></div>`:'<div class="mut">No network found.</div>';}}}
+async function wScan(){await TX('/api/wscan?go=1');S.wsc=1;$('wscp').textContent='scanning…';$('wsl').innerHTML='';}
+async function wSave(now){const ss=$('wss').value.trim(),pw=$('wpw').value;if(!ss){$('wmsg').textContent='Enter the SSID';$('wmsg').className='msg bad';return;}
+ if(now&&!confirm(`Connect to "${ss}" now?\n\nThis page will move to a new IP address. If it fails, the ESP32 opens AP "ZTE-BMS-MONITOR" after 20 s.`))return;
+ const q='ss='+encodeURIComponent(ss)+(pw?'&pw='+encodeURIComponent(pw):'')+(now?'&now=1':'');
+ const res=await fetch('/api/wset?'+q,{cache:'no-store'});const t=await res.text();$('wmsg').textContent=t;$('wmsg').className='msg '+(res.ok?'ok':'bad');if(res.ok)$('wpw').value='';}
+
+const stale=()=>S.tg!==S.gen;
+async function tick(force){if(S.busy){if(force)S.again=1;return;}S.busy=1;S.tg=S.gen;
+ try{S.sum=await J('/api/sum');setConn(1);drawDevs();if(stale())return;const d=cur(),now=Date.now(),slow=force===1||now-S.last>2500;
+  if(S.tab=='dash'){if(d){const x=await J('/api/dash?d='+d.i);if(!stale()&&cur()&&cur().i==d.i)drawDash(d,x);}else $('main').innerHTML='<div class="card mut">No active slot.</div>';}
+  else if(S.tab[0]=='g'){if(slow){S.last=now;await drawList(d);}}
+  else if(S.tab=='cmd'){if(slow){S.last=now;await drawCmds(d);}}
+  else if(S.tab=='set'){if(slow||now-S.last>5000){S.last=now;await drawSet(d);}}
+  else if(S.tab=='log')await drawLog();
+  else if(S.tab=='wifi')await drawWifi();
+  else if(S.tab=='mqtt')await drawMqtt();
+  else if(S.tab=='cfg'&&(S.scan||!S.scanOnce)){S.scanOnce=1;await scanSt();}
+ }catch(e){setConn(0);}
+ finally{S.busy=0;if(S.again||stale()){S.again=0;setTimeout(()=>tick(1),0);}}}
+mqStart();
+</script></body></html>
