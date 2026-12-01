@@ -142,6 +142,7 @@ hr{border:0;border-top:1px solid var(--ln);margin:28px 0 14px}
 .footer-links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.footer-links a{color:var(--acc);text-decoration:none}.footer-links a:hover{text-decoration:underline}
 button[onclick^="refr"],button[onpointerdown^="rd("]{display:none}
 .mqd{position:fixed;inset:0;background:rgba(3,7,18,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+body.stale #devs,body.stale #ovw,body.stale #main{opacity:.45;filter:grayscale(.6)}
 .mqd.on{display:flex}.mqbox{width:100%;max-width:440px}.mqbox label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
 .mqx{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px}.mqx:hover{color:var(--tx);background:var(--pn2)}
 .mqbox input:not([type=checkbox]),.mqbox select{width:100%}.mqbox a{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-top:12px}
@@ -163,6 +164,7 @@ button[onclick^="refr"],button[onpointerdown^="rd("]{display:none}
 <div class="tool" style="margin:12px 0 0"><button class="b" onclick="mqGo()">Connect</button><button class="g" onclick="mqClose()">Close</button><span class="msg" id="dmsg"></span></div>
 </div></div>
 <div class="wrap">
+<div id="stl" class="card" style="display:none;margin-bottom:12px;border-color:#6b4b10;color:#fcd34d"></div>
 <div id="lic" class="card" style="display:none;margin-bottom:12px;border-color:#6b1f1f;background:#2a1417;color:#fca5a5"><b>⚠ This device is not licensed.</b> Battery reading and MQTT are stopped. Please contact the seller.</div>
 <div id="ovw"></div>
 <div id="devs"></div>
@@ -186,7 +188,7 @@ let S={wg:0,adv:0,cm:'v',d:-1,tab:'dash',sum:null,meta:{},opt:{},busy:0,last:0,q
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // ---------------------------------------------------------------- data lewat MQTT (pengganti fetch /api/...)
-const MQ={c:null,cfg:null,pre:'',cache:{},wt:{},vk:'',vt:0,on:0,esp:''};
+const MQ={c:null,cfg:null,pre:'',cache:{},wt:{},vk:'',vt:0,on:0,esp:'',live:0};
 const mqName=x=>String(x).replace(/ /g,'_');
 // sama dengan pilihan Broker di halaman ESP32 ☁ MQTT; halaman ini memakai WebSocket (wss) karena GitHub Pages https
 const DMP=[['wss://broker.emqx.io:8084/mqtt','emqx','public'],['wss://public.cloud.shiftr.io','public','public'],['','','']];
@@ -207,7 +209,11 @@ async function J(u){const t=mqT(u);if(!t)throw 0;if(MQ.cache[t]!==undefined)retu
  return new Promise((res,rej)=>{let f;const rm=()=>{MQ.wt[t]=(MQ.wt[t]||[]).filter(x=>x!==f)};const to=setTimeout(()=>{rm();rej(0)},12000);
   f=v=>{clearTimeout(to);rm();res(v)};(MQ.wt[t]=MQ.wt[t]||[]).push(f);});}
 async function TX(u){return'Not available over MQTT';}
-function mqState(){const ok=MQ.on&&MQ.esp=='online';$('conn').className='conn'+(ok?'':' bad');
+// data lama: pesan retained dari broker (ESP32 mati/terputus) atau tidak ada data baru > 30 s
+function mqStale(){const st=!MQ.on?'Not connected to the broker.':MQ.esp=='offline'?'ESP32 is offline. Showing the last known data.':(!MQ.live?'Waiting for live data from the ESP32…':(Date.now()-MQ.live>30000?'No new data for '+Math.round((Date.now()-MQ.live)/1000)+' s. Showing the last known data.':''));
+ const e=$('stl');if(e){e.style.display=st?'block':'none';e.textContent=st?'⚠ '+st:'';}document.body.classList.toggle('stale',!!st&&!!S.sum);}
+setInterval(mqStale,2000);
+function mqState(){mqStale();const ok=MQ.on&&MQ.esp=='online'&&MQ.live&&Date.now()-MQ.live<30000;$('conn').className='conn'+(ok?'':' bad');
  if(!MQ.on)$('bus').textContent='connecting to broker…';else if(MQ.esp=='offline')$('bus').textContent='ESP32 offline';else if(!S.sum)$('bus').textContent='waiting for ESP32…';}
 function setConn(ok){mqState();}
 function mqPreOf(c){return(c.us||'public')+'/'+c.c+'/';}
@@ -224,14 +230,15 @@ function mqGo(){const c={c:$('dc').value.trim().replace(/[\/ ]/g,'_'),m:+$('dm')
  try{if($('drm').checked)localStorage.setItem('zteMq',JSON.stringify(c));else localStorage.removeItem('zteMq');}catch(e){}
  $('mqd').className='mqd';mqConnect(c);}
 function mqConnect(c){if(MQ.c){try{MQ.c.end(true)}catch(e){}}
- MQ.cfg=c;MQ.pre=mqPreOf(c);MQ.cache={};MQ.esp='';MQ.on=0;MQ.vk='';S.sum=null;S.devSig=null;S.meta={};$('devs').innerHTML='';
+ MQ.cfg=c;MQ.pre=mqPreOf(c);MQ.cache={};MQ.esp='';MQ.on=0;MQ.live=0;MQ.vk='';S.sum=null;S.devSig=null;S.meta={};$('devs').innerHTML='';
  $('ip').textContent=MQ.pre;mqState();
  const cl=mqtt.connect(c.u,{clientId:'web_'+c.c+'_'+Math.random().toString(16).slice(2,8),username:c.us||undefined,password:c.pw||undefined,reconnectPeriod:3000,connectTimeout:8000,clean:true});
  MQ.c=cl;
  cl.on('connect',()=>{MQ.on=1;MQ.vk='';cl.subscribe(MQ.pre+'#');mqState();});
  cl.on('close',()=>{MQ.on=0;mqState();});
  cl.on('error',e=>{$('bus').textContent='broker: '+(e&&e.message||e);});
- cl.on('message',(t,b)=>{if(!t.startsWith(MQ.pre))return;const k=t.slice(MQ.pre.length),s=b.toString();
+ cl.on('message',(t,b,pk)=>{if(!t.startsWith(MQ.pre))return;const k=t.slice(MQ.pre.length),s=b.toString();
+  if(k=='sum'&&!(pk&&pk.retain)){MQ.live=Date.now();mqState();}   // retain = data lama dari broker, bukan kiriman baru
   if(k=='status'){MQ.esp=s;mqState();return;}if(k=='view')return;
   let v;try{v=JSON.parse(s)}catch(e){return}MQ.cache[k]=v;(MQ.wt[k]||[]).slice().forEach(f=>f(v));});}
 function mqStart(){let c=null;try{c=JSON.parse(localStorage.getItem('zteMq')||'null')}catch(e){}
@@ -550,7 +557,7 @@ async function wSave(now){const ss=$('wss').value.trim(),pw=$('wpw').value;if(!s
 
 async function otaPage(){const m=$('main');m.innerHTML='<div class="mut">Loading…</div>';const c=await J('/api/cfg');
  m.innerHTML=`<div class="card"><h3>Web OTA · firmware update</h3>
- <div class="kv2" style="margin-bottom:12px"><span>Chip ID</span><span class="mono">${esc(c.chip||'')}${c.lic===0?' <b style="color:var(--red)">not licensed</b>':''}</span></div>
+ <div class="kv2" style="margin-bottom:12px"><span>Chip ID</span><span class="mono">${c.chip?esc(c.chip):'<span class="mut">hidden</span>'}${c.lic===0?' <b style="color:var(--red)">not licensed</b>':''}</span></div>
  <div class="tool" style="margin:0"><input type="file" id="otaf" accept=".bin" style="max-width:100%"><button class="b" onclick="otaGo()">⬆ Upload</button></div>
  <div class="bar" style="margin-top:12px;height:10px"><i id="otab" style="width:0"></i></div><div class="sm" id="otam" style="margin-top:6px"></div>
  <div class="mut sm" style="margin-top:10px">In Arduino IDE: Sketch ▸ Export Compiled Binary, then choose the <b>.ino.bin</b> file (not bootloader / partitions / merged). Do not switch off the ESP32 during the update.</div></div>`;}
