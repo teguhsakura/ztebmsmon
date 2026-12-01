@@ -102,8 +102,13 @@ details summary{cursor:pointer;color:var(--mut)}details pre{white-space:pre-wrap
 .cells.few{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .cell.hi{border-color:var(--red)}.cell.hi .v{color:#fca5a5}.cell.lo{border-color:var(--grn)}.cell.lo .v{color:#86efac}
 .cell.act{border-color:var(--amb)}.cell.act .v{color:#fcd34d}.cell.bl{background:#2a2410}
-.kvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 18px;max-height:250px;overflow:auto}
-.kvl{max-height:250px;overflow:auto}
+.kvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 18px;max-height:250px;overflow:auto;padding-right:12px}
+.kvl{max-height:250px;overflow:auto;padding-right:12px}
+/* scrollbar tipis gelap, tidak menutupi nilai */
+.kvg,.kvl,.tw,#logp{scrollbar-width:thin;scrollbar-color:#36507d transparent}
+.kvg::-webkit-scrollbar,.kvl::-webkit-scrollbar,.tw::-webkit-scrollbar{width:6px;height:6px}
+.kvg::-webkit-scrollbar-thumb,.kvl::-webkit-scrollbar-thumb,.tw::-webkit-scrollbar-thumb{background:#36507d;border-radius:6px}
+.kvg::-webkit-scrollbar-track,.kvl::-webkit-scrollbar-track,.tw::-webkit-scrollbar-track{background:transparent}
 .kr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--ln);font-size:13px}
 .kr b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bd{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--pn2);border:1px solid var(--ln);white-space:nowrap}
