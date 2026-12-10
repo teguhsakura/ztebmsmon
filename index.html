@@ -16,7 +16,7 @@ header .sp{flex:1}
 .conn{width:9px;height:9px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:6px}
 .conn.bad{background:var(--red)}
 .wrap{max-width:1280px;margin:0 auto;padding:12px 16px 40px}
-#devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px;margin-bottom:12px}
+#devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-bottom:12px}
 .dvp{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums;font-size:12px;margin-top:5px}.dvp b{font-weight:600}
 .dva{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--ln)}.dva.ok{color:#86efac;border-color:#1f5f3a}.dva.bad{color:#fca5a5;border-color:#6b1f1f;background:#2a1417}
 .sub{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}.sub button{background:var(--pn);border:1px solid var(--ln);color:var(--mut);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.sub button.on{color:var(--acc);border-color:var(--acc)}
@@ -25,7 +25,7 @@ header .sp{flex:1}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}.ctl button{flex:0 0 auto;width:auto}.dvp span{white-space:nowrap}.ctl button.dz{border-color:#6b1f1f;color:#fca5a5}
 .dv{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;cursor:pointer;transition:.15s}
 .dv:hover{border-color:#36507d}.dv.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
-.dvh{display:flex;align-items:center;gap:7px}.dvv{margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.dvh{display:flex;align-items:center;gap:7px;min-width:0}.dvh .dvn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.dvh .mut,.dva{white-space:nowrap;flex-shrink:0}.dvv{margin:4px 0 6px;font-variant-numeric:tabular-nums}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}.dot.on{background:var(--grn);box-shadow:0 0 6px var(--grn)}.dot.off{background:var(--red)}
 .bar{height:5px;border-radius:9px;background:var(--pn2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--grn))}
 .mut{color:var(--mut)}.sm{font-size:12px}.mono{font-family:ui-monospace,Consolas,monospace}
@@ -105,6 +105,7 @@ details summary{cursor:pointer;color:var(--mut)}details pre{white-space:pre-wrap
 .cell.hi{border-color:var(--red)}.cell.hi .v{color:#fca5a5}.cell.lo{border-color:var(--grn)}.cell.lo .v{color:#86efac}
 .cell.act{border-color:var(--amb)}.cell.act .v{color:#fcd34d}.cell.bl{background:#2a2410}
 .kvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 18px;max-height:250px;overflow:auto;padding-right:12px}
+.hwt th:first-child,.hwt td:first-child{display:none}
 .kvl{max-height:250px;overflow:auto;padding-right:12px}
 /* scrollbar tipis gelap, tidak menutupi nilai */
 .kvg,.kvl,.tw,#logp{scrollbar-width:thin;scrollbar-color:#36507d transparent}
@@ -133,7 +134,8 @@ details summary{cursor:pointer;color:var(--mut)}details pre{white-space:pre-wrap
  table.st td{padding:0;border:0}
  table.st td:nth-child(1){display:none}
  table.st td:nth-child(2){grid-column:1/-1;font-weight:600}
- table.st td:nth-child(5){text-align:right}table.st td:nth-child(5):not(:empty)::before{content:'range ';color:var(--mut)}
+ table.st td:nth-child(5){text-align:right}
+table.st td:nth-child(5):not(:empty)::before{content:'range ';color:var(--mut)}
  table.st td:nth-child(6){grid-column:1/3}table.st td:nth-child(6) input,table.st td:nth-child(6) select{width:100%}
  table.st td:nth-child(7){text-align:right}
 }
@@ -174,7 +176,7 @@ body.stale #devs,body.stale #ovw,body.stale #main{opacity:.45;filter:grayscale(.
 <div class="footer">
  <p>© 2026 Teguh Sakura</p>
  <div class="footer-links">
-  <a href='https://teguhsakura.github.io/petunjukbms/' target="_blank">&#10145; Petunjuk</a>
+  <a href='https://teguhsakura.github.io/petunjuk/' target="_blank">&#10145; Petunjuk</a>
   <a href='mailto:teguh.sakura@yahoo.com' style="color: #00ff00;">✉️ <b>Email Support</b></a>
   <a href='https://shopee.co.id/teguhfarm' target="_blank">🛒 <b>Shopee</b></a>
  </div>
@@ -204,7 +206,7 @@ function mqT(u){const p=u.split('?')[0],q=new URLSearchParams(u.split('?')[1]||'
  if(p=='/api/meta'){const e=S.sum&&S.sum.d.find(x=>x.m==+q.get('m'));if(S.tab[0]=='g')mqView(S.d,S.tab);return e?'meta/'+mqName(e.mn)+'/g'+q.get('g'):null;}
  const d=+q.get('d'),dv=S.sum&&S.sum.d.find(x=>x.i==d);if(!dv)return null;
  const tab=p=='/api/dash'?'dash':p=='/api/cmds'?'cmd':p=='/api/attr'?'g3':'g'+q.get('g');
- mqView(d,tab);return'slot/'+(d+1)+'/'+mqName(dv.mn)+'/'+tab;}
+ mqView(d,tab);return'slot/'+(d+1)+'/'+(dv.hw?'Huawei':mqName(dv.mn))+'/'+tab;}
 async function J(u){const t=mqT(u);if(!t)throw 0;if(MQ.cache[t]!==undefined)return MQ.cache[t];
  return new Promise((res,rej)=>{let f;const rm=()=>{MQ.wt[t]=(MQ.wt[t]||[]).filter(x=>x!==f)};const to=setTimeout(()=>{rm();rej(0)},12000);
   f=v=>{clearTimeout(to);rm();res(v)};(MQ.wt[t]=MQ.wt[t]||[]).push(f);});}
@@ -238,7 +240,7 @@ function mqConnect(c){if(MQ.c){try{MQ.c.end(true)}catch(e){}}
  cl.on('close',()=>{MQ.on=0;mqState();});
  cl.on('error',e=>{$('bus').textContent='broker: '+(e&&e.message||e);});
  cl.on('message',(t,b,pk)=>{if(!t.startsWith(MQ.pre))return;const k=t.slice(MQ.pre.length),s=b.toString();
-  if(k=='sum'&&!(pk&&pk.retain)){MQ.live=Date.now();mqState();}   // retain = data lama dari broker, bukan kiriman baru
+  if(k=='sum'&&!(pk&&pk.retain)){MQ.live=Date.now();if(MQ.esp!='online')MQ.esp='online';mqState();}   // data baru datang = ESP32 jelas online (status "offline" bisa telat dari sesi lama)   // retain = data lama dari broker, bukan kiriman baru
   if(k=='status'){MQ.esp=s;mqState();return;}if(k=='view')return;
   let v;try{v=JSON.parse(s)}catch(e){return}MQ.cache[k]=v;(MQ.wt[k]||[]).slice().forEach(f=>f(v));});}
 function mqStart(){let c=null;try{c=JSON.parse(localStorage.getItem('zteMq')||'null')}catch(e){}
@@ -251,16 +253,22 @@ const sc=(v,p)=>p?(v/Math.pow(10,p)).toFixed(p):String(v);
 function fv(v,p,o){if(v===null||v===undefined)return null;if(typeof v=='string')return v===''?'(empty)':v;const m=opt(o);if(m&&m[v]!==undefined)return m[v];return sc(v,p);}
 function dur(ms){if(ms<0)return'–';if(ms<1000)return ms+' ms';const s=ms/1000;if(s<60)return s.toFixed(1)+' s';if(s<3600)return Math.floor(s/60)+' min';return (s/3600).toFixed(1)+' h';}
 function hm(min){if(min==null||min<0||min>=9999)return'–';const h=Math.floor(min/60),m=min%60;return h?h+' h '+m+' m':m+' m';}
+// nama tampilan: kartu ZTE diberi awalan "ZTE" (nama asli tetap dipakai untuk topik MQTT)
+const DN=d=>d.hw?d.mn:(/^(R\d|FB)/.test(d.mn||'')?'ZTE '+d.mn:d.mn);
 const cur=()=>S.sum&&S.sum.d.find(x=>x.i==S.d);
 
-function tabs(){const d=cur();[].forEach(t=>{const b=$('hb_'+t);if(b)b.className='hb'+(S.tab==t?' on':'');});const h=TB.filter(t=>t[0]!='g5'||(d&&d.m==0)).map(t=>`<button class="${t[0]==S.tab?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');if(h!==S.tabsH){S.tabsH=h;$('tabs').innerHTML=h;}}
-function selDev(i){if(S.d===i)return;S.d=i;S.last=0;S.meta2=null;drawDevs();go(S.tab);}
+function tabs(){const d=cur();[].forEach(t=>{const b=$('hb_'+t);if(b)b.className='hb'+(S.tab==t?' on':'');});const h=TB.filter(t=>d&&d.hw?(t[0]=='dash'||t[0]=='set'):(t[0]!='g5'||(d&&(d.m==0||d.m==4)))).map(t=>`<button class="${t[0]==S.tab?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');if(h!==S.tabsH){S.tabsH=h;$('tabs').innerHTML=h;}}
+// pindah kartu baterai: selalu kembali ke Dashboard, "Enable writing" dan "Advanced" dimatikan
+function selDev(i){if(S.d===i)return;S.d=i;S.last=0;S.meta2=null;S.setSig=null;S.setX=null;S.adv=0;S.q='';drawDevs();   // ganti baterai: filter pencarian dikosongkan
+ if(S.we){S.we=0;TX('/api/wen?on=0').catch(()=>{}).finally(()=>go('dash'));return;}
+ go('dash');}
 function go(t){S.gen=(S.gen||0)+1;S.tab=t;S.last=0;tabs();const m=$('main');
  if(t[0]=='g'&&t!='g3')m.innerHTML=`<div class="tool"><input id="q" placeholder="Search point name…" value="${esc(S.q)}" oninput="S.q=this.value;rtab()" style="min-width:220px">`+(t=='g1'?`<label><input type="checkbox" ${S.act?'checked':''} onchange="S.act=this.checked;rtab()"> active only</label>`:'')+`<button class="g" onclick="refr()">↻ Re-read from BMS</button><span class="mut sm" id="cnt"></span><span class="msg" id="msg"></span></div><div id="tbl"><div class="mut">Loading…</div></div>`;
  else if(t=='g3')m.innerHTML=`<div class="tool"><button class="g" onclick="refr()">↻ Re-read from BMS</button><span class="msg" id="msg"></span></div><div id="tbl"><div class="mut">Loading…</div></div>`;
  else if(t=='cmd')m.innerHTML=`<div class="tool"><button class="g" onclick="refr(-1)">↻ Read all</button><button class="g" onclick="refr(-2)">↻ Include Extra</button><span class="msg" id="msg"></span></div><div id="tbl"><div class="mut">Loading…</div></div>`;
  else if(t=='log'){m.innerHTML=`<div class="tool"><button class="g" onclick="S.logP=!S.logP;this.textContent=S.logP?'▶ Resume':'⏸ Pause'">⏸ Pause</button><button class="g" onclick="$('logp').innerHTML=''">Clear</button><span class="mut sm">TX = ESP32 request, RX = battery reply (full frame, truncated if long)</span></div><pre id="logp"></pre>`;S.logS=0;}
- else if(t=='set'){S.setSig=null;m.innerHTML=`<div class="card" style="margin-bottom:10px"><div class="tool" style="margin:0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="wen" onchange="setWen(this.checked)"> Enable writing</label><input id="q" placeholder="Search parameter…" value="${esc(S.q)}" oninput="S.q=this.value;setFilter()" style="min-width:220px"><button class="g" onclick="refr(-1)">↻ Re-read parameters</button><label class="sm" style="display:flex;gap:6px;align-items:center" title="Control commands such as Battery Indicator"><input type="checkbox" id="adv" ${S.adv?'checked':''} onchange="S.adv=this.checked;S.setSig=null;S.last=0;tick(1)"> Advanced</label><span class="msg" id="smsg"></span></div><pre id="sres" class="mono sm" style="white-space:pre-wrap;margin:8px 0 0"></pre></div><div id="tbl"><div class="mut">Loading…</div></div>`;}
+ else if(t=='set'&&cur()&&cur().hw){S.hwSig=null;m.innerHTML=`<div class="card" style="margin-bottom:10px"><div class="tool" style="margin:0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="wen" onchange="setWen(this.checked)"> Enable writing</label><span class="msg" id="smsg"></span></div></div><div id="tbl"><div class="mut">Loading…</div></div>`;}
+ else if(t=='set'){S.setSig=null;S.setX=null;m.innerHTML=`<div class="card" style="margin-bottom:10px"><div class="tool" style="margin:0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="wen" onchange="setWen(this.checked)"> Enable writing</label><input id="q" placeholder="Search parameter…" value="${esc(S.q)}" oninput="S.q=this.value;setFilter()" style="min-width:220px"><button class="g" onclick="refr(-1)">↻ Re-read parameters</button><label class="sm" style="display:flex;gap:6px;align-items:center" title="Control commands such as Battery Indicator"><input type="checkbox" id="adv" ${S.adv?'checked':''} onchange="S.adv=this.checked;S.setSig=null;S.last=0;tick(1)"> Advanced</label><span class="msg" id="smsg"></span></div><pre id="sres" class="mono sm" style="white-space:pre-wrap;margin:8px 0 0"></pre></div><div id="tbl"><div class="mut">Loading…</div></div>`;}
  else if(t=='cfg')cfg();
  else if(t=='ota')otaPage();
  else if(t=='mqtt'){S.mqSig=null;m.innerHTML='<div id="mqp" class="mut">Loading…</div>';}
@@ -283,7 +291,7 @@ function drawDevs(){const s=S.sum;if(!s)return;drawOv(s);const lc=$('lic');if(lc
  if(!s.d.find(x=>x.i==S.d))S.d=s.d.length?s.d[0].i:-1;
  const sig=s.d.map(d=>d.i+'/'+d.mn+'/'+d.a).join('|'),box=$('devs');
  if(sig!==S.devSig){S.devSig=sig;
-  box.innerHTML=s.d.map(d=>`<div class="dv" id="dv${d.i}" onclick="selDev(${d.i})"><div class="dvh"><span class="dot"></span><b>${esc(d.mn)}</b><span class="mut" title="address">#${d.a}</span><span class="dva"></span></div><div class="dvv"></div><div class="bar"><i></i></div><div class="dvp dp1"></div><div class="dvp dp2"></div><div class="mut sm dvs" style="margin-top:4px"></div></div>`).join('')||'<div class="card mut">No active slot. Open Settings.</div>';}
+  box.innerHTML=s.d.map(d=>`<div class="dv" id="dv${d.i}" onclick="selDev(${d.i})"><div class="dvh"><span class="dot"></span><b class="dvn">${esc(DN(d))}</b><span class="mut" title="address">#${d.a}</span><span class="dva"></span></div><div class="dvv"></div><div class="bar"><i></i></div><div class="dvp dp1"></div><div class="dvp dp2"></div><div class="mut sm dvs" style="margin-top:4px"></div></div>`).join('')||'<div class="card mut">No active slot. Open Settings.</div>';}
  s.d.forEach(d=>{const e=$('dv'+d.i);if(!e)return;const soc=d.s!==undefined?parseFloat(d.s):null;
   e.className='dv'+(d.i==S.d?' sel':'');e.querySelector('.dot').className='dot '+(d.on?'on':'off');
   const pw=d.p===undefined?'– W':(Math.abs(d.p)>=1000?(d.p/1000).toFixed(2)+' kW':d.p+' W');
@@ -327,8 +335,9 @@ function cellPanel(x){const CV=K(x,4),CT=K(x,5),BAL=K(x,13),DCR=K(x,16),BC=K(x,2
   h+=`<div class="cell ${c} ${bal?'bl':''}"><div class="n">${lbl(i)}</div><div class="v">${v.toFixed(dp)}</div><div class="b"><i style="width:${w}%"></i></div>${balOn?(bal?'<div class="bs on">⚖ BALANCING</div>':'<div class="bs">IDLE</div>'):''}</div>`;});
  return h+'</div></div>';}
 function drawDash(d,x){const m=$('main');
+ if(x.hw)return drawHw(d,x);
  if(x.m<0){m.innerHTML='<div class="card">Detecting battery model at address '+d.a+'…</div>';return;}
- if(!x.k||!Object.keys(x.k).length){m.innerHTML=`<div class="card"><h3>${esc(d.mn)} · address ${d.a}</h3>${d.on?'Waiting for real-time data…':'No reply from the battery yet. Check A/B wiring, address and 9600 baud.'}<div class="mut sm" style="margin-top:6px">Timeout: ${d.to} · error: ${d.er}</div></div>`;return;}
+ if(!x.k||!Object.keys(x.k).length){m.innerHTML=`<div class="card"><h3>${esc(DN(d))} · address ${d.a}</h3>${d.on?'Waiting for real-time data…':'No reply from the battery yet. Check A/B wiring, address and 9600 baud.'}<div class="mut sm" style="margin-top:6px">Timeout: ${d.to} · error: ${d.er}</div></div>`;return;}
  const V=K(x,1),I=K(x,2),SOC=K(x,3),SOH=K(x,6),CY=K(x,7),ET=K(x,8),BT=K(x,9),CAP=K(x,10),RC=K(x,11),RD=K(x,12),PT=K(x,14),RAT=K(x,17),ED=K(x,18),EC=K(x,19),CT=K(x,5);
  const cur_=I?I.v:0,st=cur_>0.05?['chg','▲ Charging']:cur_<-0.05?['dis','▼ Discharging']:['idl','● Idle'];
  const stLab=(x.st||[]).find(s=>/^(Battery status|BMS charging and discharging status)$/.test(s[0]));
@@ -339,7 +348,7 @@ function drawDash(d,x){const m=$('main');
  <div class="card hero2">${ring(SOC?SOC.v:null)}<div class="hv"><div class="state ${st[0]}">${st[1]}</div>
   <div class="big">${f(V)||'–'}<small>V</small></div>
   <div class="hr"><span><b class="${st[0]}">${I?(I.v>0?'+':'')+I.v.toFixed(I.p):'–'}</b> A</span><span><b>${pws==null?'–':pws}</b> ${pwu}</span></div>
-  <div class="mut sm">${stLab?esc(stLab[1])+' · ':''}${esc(d.sn||d.mn)} · #${d.a}</div><div class="age">updated ${dur(x.age)} ago</div></div></div>
+  <div class="mut sm">${stLab?esc(stLab[1])+' · ':''}${esc(d.sn||DN(d))} · #${d.a}</div><div class="age">updated ${dur(x.age)} ago</div></div></div>
  <div class="card alc"><h3>Active Alarms</h3>${(x.al||[]).length?x.al.map(a=>`<div class="alm"><i></i><div><b>${esc(a[0])}</b><div class="mut sm">${esc(a[1])}</div></div></div>`).join(''):'<div class="ok">✔ No active alarms</div>'}</div>
  </div><div class="dr"><div class="kpi">
  ${tile('SOH',f(SOH),'%')}${tile('Cycles',f(CY),'')}${tile('Available Capacity',f(CAP),CAP?CAP.u:'')}${tile('Rated Capacity',f(RAT),RAT?RAT.u:'')}
@@ -356,6 +365,103 @@ function drawDash(d,x){const m=$('main');
  m.innerHTML=h;
  m.querySelectorAll('[data-k]').forEach(e=>{if(keep[e.dataset.k])e.scrollTop=keep[e.dataset.k];});}
 
+// ======================= Huawei (ESM48100B1/U2, ESM48150B1) =======================
+const HW_FT=['Critical Fault','Cell Fault','Protection','Alarm','BMS State'];
+const HW_CELL=s=>Array.from({length:16},(_,i)=>'Cell '+(i+1)+' '+s);
+const HW_FB=[['Heater Fault','Cell Voltage Detect Fail','Cell Temperature Detect Fail','Charging Output Short','Relay Short Fault','Overload Lock','Bidirectional MOS Fault'],
+ HW_CELL('Fault'),
+ ['Charge Low Temp Protection','Charge High Temp Protection','Discharge Low Temp Protection','Discharge High Temp Protection','Pack Over Voltage Protection','Cell Charge Over Voltage Protection','Battery Discharge Under Voltage Protection','Cell Discharge Under Voltage Protection','Battery Over Voltage Protection','Module Inside Temp Protection','Output Short Circuit Protection','Discharge Low Voltage Disconnect','Input Reverse','Anti-theft Alarm Locked','Overload Protection'],
+ ['Low Temp Charge Warning','High Temp Charge Warning','Discharge Low Temp Alarm','Discharge High Temp Alarm','Pack Over Voltage Alarm','Cell Charge Over Voltage Alarm','Battery Discharge Under Voltage Alarm','Cell Discharge Under Voltage Alarm','Converter Open-loop Alarm','Serial Number Conflict Alarm'],
+ ['Manual Shutdown','VBUS Over Voltage Lock','Anti-theft Handshake','Abnormal Shutdown','Discharge Over Current Alarm','Discharge Over Current Protection','Discharge Over Current Lock','VBUS Over Voltage Protection','Slow Start Failure Protection','Read FRU Failure','Charge Over Current Alarm','Charge Over Current Protection','Gyroscope Fault Alarm','Battery Upper Pipe Short']];
+function hwBits(v,k){const o=[];for(let b=0;b<16;b++)if((v>>b)&1)o.push((HW_FB[k]||[])[b]||('Bit '+b));return o;}
+function hwN(v){return typeof v=='number'&&v>=0;}
+function hwSw(v){return hwN(v)?'V'+(v>>8)+String(v&255).padStart(2,'0')+' (V'+v.toString(16)+')':null;}
+function hwState(x){if(!hwN(x.st))return null;if(x.st==1&&Math.abs(x.c/100)<0.3)return 'Standby';return ['Charge','Discharge','Full'][x.st]||('State '+x.st);}
+function drawHw(d,x){const m=$('main');
+ if(!x.on&&!x.v){m.innerHTML=`<div class="card"><h3>${esc(x.mn)} · address ${d.a}</h3>No reply from the battery yet. Check A/B wiring, address (Huawei usually 214–219) and 9600 baud.<div class="mut sm" style="margin-top:6px">Timeout: ${d.to} · error: ${d.er}</div></div>`;return;}
+ const V=x.v/100,I=x.c/100,P=V*I,soc=x.soc;
+ const st=I>0.05?['chg','▲ Charging']:I<-0.05?['dis','▼ Discharging']:['idl','● Idle'];
+ const pws=Math.abs(P)>=1000?(P/1000).toFixed(2):P.toFixed(0),pwu=Math.abs(P)>=1000?'kW':'W';
+ const al=[];if(x.f)for(let k=0;k<4;k++)hwBits(x.f[k],k).forEach(t=>al.push([t,HW_FT[k]]));
+ const nc=x.nc||(x.cv||[]).length,temps=(x.ct||[]).filter(t=>t!=null);
+ const k={4:[(x.cv||[]).slice(0,nc),3,'V']};if(temps.length)k[5]=[temps.map(t=>t*10),1,'°C'];
+ if(hwN(x.eq))k[13]=[Array.from({length:nc},(_,i)=>(x.eq>>i)&1),0,''];
+ const A=v=>hwN(v)?(v/10).toFixed(1):null;
+ let h=`<div class="dg"><div class="dl">
+ <div class="card hero2">${ring(soc)}<div class="hv"><div class="state ${st[0]}">${st[1]}</div>
+  <div class="big">${V.toFixed(2)}<small>V</small></div>
+  <div class="hr"><span><b class="${st[0]}">${(I>0?'+':'')+I.toFixed(2)}</b> A</span><span><b>${pws}</b> ${pwu}</span></div>
+  <div class="mut sm">${hwState(x)?esc(hwState(x))+' · ':''}${esc(x.mn)} · #${d.a}</div><div class="age">updated ${dur(x.age)} ago</div></div></div>
+ <div class="card alc"><h3>Active Alarms</h3>${!x.f?`<div class="mut">${x.pend?'Reading from the battery…':'Not read from the battery'}</div>`:al.length?al.map(a=>`<div class="alm"><i></i><div><b>${esc(a[0])}</b><div class="mut sm">${esc(a[1])}</div></div></div>`).join(''):'<div class="ok">✔ No active alarms</div>'}</div>
+ </div><div class="dr"><div class="kpi">
+ ${tile('SOH',x.soh,'%')}${tile('Bus Voltage',(x.bv/100).toFixed(2),'V')}${tile('Max Cell Temp',x.tmax,'°C')}${tile('Min Cell Temp',x.tmin,'°C')}
+ ${tile('Capacity',hwN(x.cap)?x.cap:null,'Ah')}${tile('Discharge Times',x.dt,'')}${tile('Discharged',x.dah,'Ah')}${tile('Cells',nc,'')}
+ ${tile('Discharge Limit',A(x.dis),'A')}${tile('Charge Limit',A(x.chg),'A')}${tile('Default Charge Limit',A(x.chgp),'A')}
+ </div>${cellPanel({k})}</div></div>`;
+ const kr=(a,b)=>b==null||b===''?'':`<div class="kr"><span>${esc(a)}</span><b>${b}</b></div>`;
+ const bs=x.f?hwBits(x.f[4],4):[];
+ const rd=x.pend?`<div class="mut sm" style="padding:6px 0">⏳ Reading from the battery… ${x.pend} item${x.pend>1?'s':''} left</div>`:'';
+ h+=`<div class="row2 w2"><div class="card"><h3>Status</h3>${rd}<div class="kvl" style="max-height:none">
+  ${kr('Battery status',hwState(x))}${kr('Balancing',hwN(x.eq)?(x.eq?'Cell '+Array.from({length:16},(_,i)=>(x.eq>>i)&1?i+1:0).filter(Boolean).join(', '):'None'):null)}
+  ${kr('BMS state',x.f?(bs.length?bs.map(esc).join(', '):'Normal'):null)}
+  ${kr('Anti-theft',hwN(x.at)?(x.at?'Supported':'Not supported'):null)}
+  ${kr('Intelligent Hybrid Mode',hwN(x.hyb)?(x.hyb?'Enable':'Disable'):null)}
+  ${kr('D01 Alarm Action',hwN(x.d01)?(x.d01?'Open':'Close'):null)}${kr('D02 Alarm Action',hwN(x.d02)?(x.d02?'Open':'Close'):null)}
+ </div></div><div class="card"><h3>Other Data</h3>${rd}<div class="kvl" style="max-height:none">
+  ${kr('Software version',hwSw(x.sw))}${kr('Barcode',x.bc?esc(x.bc):null)}${kr('BMS clock',x.bt?esc(x.bt):null)}
+  ${kr('Cells reported by BMS',hwN(x.cr)?x.cr:null)}${kr('Cell Count (setting)',hwN(x.cs)?x.cs:null)}
+  ${kr('SOC Low Alarm',hwN(x.sl)?x.sl+' <small class="mut">%</small>':null)}
+  ${x.hyb==1?kr('Hybrid Discharge',hwN(x.hybd)?x.hybd+' <small class="mut">%</small>':null)+kr('Force Discharge Exit Time',hwN(x.fx)?x.fx+' <small class="mut">min</small>':null)+kr('Max Discharge Power',hwN(x.mp)?x.mp+' <small class="mut">W</small>':null):''}
+ </div></div></div>`;
+ m.innerHTML=h;}
+
+// Parameter Setting Huawei. Hybrid Discharge / Force Discharge Exit Time / Max Discharge Power hanya tampil
+// bila Intelligent Hybrid Mode = Enable (sama seperti aplikasi Huawei Maintenance Tools).
+const HWSET=[
+ ['dis','Discharge Limit','dis','A',5,102,0.1,null,'Temporary limit.'],
+ ['chg','Charge Limit','chg','A',5,102,0.1,null,'Temporary: may return to the default after the battery restarts.'],
+ ['chgp','Default Charge Limit','chgp','A',5,102,0.1,null,'Stored permanently in the BMS. Do not change it often.'],
+ ['d01','D01 Alarm Action','d01','',0,1,1,[[0,'Close'],[1,'Open']]],
+ ['d02','D02 Alarm Action','d02','',0,1,1,[[0,'Close'],[1,'Open']]],
+ ['cell','Cell Count (setting)','cs','cell',15,16,1,[[15,'15 cells'],[16,'16 cells']],'','The cell count must be the SAME as the real number of cells in the battery. A wrong value can make the BMS protect or stop the battery.'],
+ ['hyb','Intelligent Hybrid Mode','hyb','',0,1,1,[[0,'Disable'],[1,'Enable']]],
+ ['hybd','Hybrid Discharge','hybd','%',0,100,1,null,'','',1],
+ ['fexit','Force Discharge Exit Time','fx','min',0,65535,1,null,'','',1],
+ ['maxp','Max Discharge Power','mp','W',0,65535,1,null,'','',1],
+ ['soclow','SOC Low Alarm','sl','%',0,100,1,null]];
+function hwVal(r,x){const v=x[r[2]];if(!hwN(v))return null;if(r[6]==0.1)return (v/10).toFixed(1);if(r[7]){const o=r[7].find(o=>o[0]==v);return o?o[1]:String(v);}return String(v);}
+function hwHybVis(){const s=$('hv_hyb'),on=s?s.value=='1':false;document.querySelectorAll('tr.hybr').forEach(t=>t.style.display=on?'':'none');}
+async function drawHwSet(d){if(!$('tbl'))return;
+ const x=await J('/api/dash?d='+d.i);if(!$('tbl')||!x||!x.hw||S.d!=d.i)return;
+ S.we=x.we;const we=$('wen');if(we)we.checked=!!x.we;
+ if(S.hwSig!==d.i){S.hwSig=d.i;
+  const rows=HWSET.map(r=>{const v=x[r[2]],sup=hwN(v),id='hv_'+r[0];
+   const inp=!sup?'<span class="mut sm">not supported</span>':r[7]?`<select id="${id}" onchange="this.dataset.dirty=1;hwHybVis()">${r[7].map(o=>`<option value="${o[0]}" ${o[0]==v?'selected':''}>${o[1]}</option>`).join('')}</select>`
+    :`<input id="${id}" type="number" min="${r[4]}" max="${r[5]}" step="${r[6]}" placeholder="${r[4]}~${r[5]}" style="width:120px">`;
+   return `<tr class="${r[10]?'hybr':''}"><td></td><td>${esc(r[1])}${r[8]?`<div class="mut sm" style="font-weight:400">${esc(r[8])}</div>`:''}${r[9]?`<div class="sm" style="color:#fcd34d;font-weight:400">⚠ ${esc(r[9])}</div>`:''}</td><td class="v" id="hc_${r[0]}">${hwVal(r,x)==null?'<span class="mut">–</span>':esc(hwVal(r,x))}</td><td class="mut">${esc(r[3])}</td><td class="mut sm">${r[7]?'':r[4]+'~'+r[5]}</td><td>${inp}</td><td>${sup?`<button class="g" onclick="hwSet('${r[0]}')">Set</button>`:''}</td></tr>`;}).join('');
+  $('tbl').innerHTML=`<div class="card"><h3>Battery settings · ${esc(x.mn)} #${d.a}</h3><table class="st hwt"><thead><tr><th></th><th>Parameter</th><th>Current</th><th>Unit</th><th>Range</th><th>New value</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="mut sm" style="margin-top:8px">Every change is read back from the battery. "–" = not supported by this battery or not read yet. Hybrid Discharge, Force Discharge Exit Time and Max Discharge Power are shown only when Intelligent Hybrid Mode is Enable.</p></div>`;
+  hwHybVis();
+ }else HWSET.forEach(r=>{const c=$('hc_'+r[0]);if(c){const t=hwVal(r,x);c.innerHTML=t==null?'<span class="mut">–</span>':esc(t);}
+   const s=$('hv_'+r[0]);if(s&&s.tagName=='SELECT'&&!s.dataset.dirty&&document.activeElement!==s&&hwN(x[r[2]]))s.value=x[r[2]];});
+ hwHybVis();
+ document.querySelectorAll('#tbl select').forEach(s=>s.onfocus=()=>s.dataset.dirty=1);}
+async function hwSet(k){const r=HWSET.find(r=>r[0]==k),d=cur(),el=$('hv_'+k);if(!r||!d||!el)return;
+ if(!S.we){setMsg('Turn on "Enable writing" first','err');return;}
+ const v=parseFloat(String(el.value).replace(',','.'));
+ if(isNaN(v)||v<r[4]||v>r[5]){setMsg(`Value must be ${r[4]} – ${r[5]} ${r[3]}`,'err');return;}
+ if(r[6]==1&&Math.round(v)!==v){setMsg('Value must be a whole number','err');return;}
+ const lab=r[7]?(r[7].find(o=>o[0]==v)||[v,v])[1]:(v+' '+r[3]).trim();
+ let q='';if(r[9])q+='⚠ '+r[9]+'\n\n';if(r[8])q+=r[8]+'\n\n';q+=`Set ${r[1]} of battery #${d.a} to ${lab}?`;
+ if(!confirm(q))return;
+ setMsg('Writing…','');
+ const t=await TX(`/api/hwset?d=${d.i}&k=${k}&v=${v}`);
+ if(t=='Same'){setMsg(`${r[1]} is already ${lab}`,'ok');return;}
+ if(t!='Queued'){setMsg(t,'err');return;}
+ for(let i=0;i<30;i++){await new Promise(z=>setTimeout(z,400));const s=await J('/api/hwst');
+  if(s.st==5||s.st==6){setMsg(r[1]+': '+s.msg,s.st==5?'ok':'err');if(el.tagName=='SELECT')delete el.dataset.dirty;else el.value='';S.last=0;tick(1);return;}}
+ setMsg('No answer from the ESP32','err');}
+
 const MAINRX=/max charge current|^maximum discharge current$|over-?current (alarm|protection) threshold/i;
 function setVal(r){const v=r[6];if(v==null)return null;if(typeof v=='string')return v;const m=opt(r[4]);if(m&&m[v]!==undefined)return m[v]+' ('+v+')';return sc(v,r[3]);}
 function setInput(r){const id='nv'+r[0],m=opt(r[4]);
@@ -365,16 +471,29 @@ function setInput(r){const id='nv'+r[0],m=opt(r[4]);
 const WGN={0:'System Parameter',1:'Specific Parameter',2:'Alarm Level',3:'Alarm Dry Contact',4:'Net Parameter',5:'Fault Record'};
 function setRow(r,i){const ro=r[7]==3;
  return `<tr id="sr${r[0]}"><td class="mut">${i+1}</td><td>${esc(r[1])}</td><td class="v" id="cv${r[0]}">${setVal(r)==null?'<span class="mut">–</span>':esc(setVal(r))}</td><td class="mut">${esc(r[2])}</td><td class="mut sm">${esc(r[5])}</td><td>${ro?'<span class="mut sm">read only</span>':setInput(r)}</td><td>${ro?'':`<button class="g" onclick="doSet(${r[0]})">Set</button>`}</td></tr>`;}
+// daftar parameter diambil per halaman kecil (~2,5 KB) satu per satu, supaya ESP32 tidak tertahan
+async function setPages(d,g,v,prog){let o=0,all=[],x=null;
+ for(let i=0;i<60;i++){const y=await J(`/api/setlist?d=${d.i}&g=${g}${v?'&v=1':''}&o=${o}`);if(stale()||y.m!=d.m)return null;
+  if(!x)x=y;all=all.concat(y.r);if(prog&&y.t)prog(all.length,y.t);if(!(y.nx>0))break;o=y.nx;}
+ x.r=all;return x;}
 async function drawSet(d){if(!$('tbl'))return;if(!d||d.m<0){$('tbl').innerHTML='<div class="card mut">Waiting for model detection…</div>';return;}
- const x=await J(`/api/setlist?d=${d.i}`);if(stale()||!$('tbl')||x.m!=d.m)return;
- S.we=x.we;S.ctl=x.ct;const we=$('wen');if(we)we.checked=!!x.we;
+ const base=d.i+':'+d.m+':'+S.wg+':'+S.adv;
+ if(base===S.setSig){                                     // tabel sudah tampil: ambil nilai saja (kecil)
+  const x=await setPages(d,S.wg,1);if(!x||!$('tbl'))return;
+  S.we=x.we;const we=$('wen');if(we)we.checked=!!x.we;
+  x.r.forEach(v=>{const r=S.sr[v[0]];if(!r)return;r[6]=v[1];const c=$('cv'+v[0]);if(c){const t=setVal(r);c.innerHTML=t==null?'<span class="mut">–</span>':esc(t);}});return;}
+ const prog=(a,t)=>{const e=$('tbl');if(e&&S.setSig!==base)e.innerHTML=`<div class="mut">Loading parameters… ${a} / ${t}</div>`;};
+ const key=d.i+':'+d.m+':'+S.wg;                         // hanya Advanced yang berubah: pakai data yang sudah ada
+ const cached=!!(S.setX&&S.setKey===key);
+ let x=cached?S.setX:await setPages(d,S.wg,0,prog);if(!x||!$('tbl'))return;
+ const wgs=[0,1,2,3,4,5].filter(g=>(x.n||[])[g]>0);
+ if(wgs.length&&!wgs.includes(S.wg)){S.wg=wgs[0];x=await setPages(d,S.wg,0,prog);if(!x||!$('tbl'))return;}
+ S.setX=x;S.setKey=d.i+':'+d.m+':'+S.wg;
+ if(!cached)S.we=x.we;S.ctl=x.ct;const we=$('wen');if(we)we.checked=!!S.we;   // data simpanan: status tulis tetap yang terbaru
  S.sr={};x.r.forEach(r=>S.sr[r[0]]=r);
- const sig=d.i+':'+S.wg+':'+S.adv+':'+x.r.map(r=>r[0]).join(',');
- if(sig===S.setSig){x.r.forEach(r=>{const c=$('cv'+r[0]);if(c){const t=setVal(r);c.innerHTML=t==null?'<span class="mut">–</span>':esc(t);}});return;}
- S.setSig=sig;
- const wgs=[0,1,2,3,4,5].filter(g=>x.r.some(r=>(r[11]||0)==g));if(!wgs.includes(S.wg))S.wg=wgs[0]||0;
- const sub=`<div class="sub">${wgs.map(g=>`<button class="${g==S.wg?'on':''}" onpointerdown="S.wg=${g};S.setSig=null;S.last=0;tick(1)">${WGN[g]} (${x.r.filter(r=>(r[11]||0)==g).length})</button>`).join('')}</div>`;
- const rows=x.r.filter(r=>(r[11]||0)==S.wg);
+ S.setSig=d.i+':'+d.m+':'+S.wg+':'+S.adv;
+ const sub=`<div class="sub">${wgs.map(g=>`<button class="${g==S.wg?'on':''}" onpointerdown="S.wg=${g};S.setSig=null;S.last=0;tick(1)">${WGN[g]} (${x.n[g]})</button>`).join('')}</div>`;
+ const rows=x.r;
  const main=S.wg==0?rows.filter(r=>MAINRX.test(r[1])):[];
  const head='<thead><tr><th style="width:40px">#</th><th>Parameter</th><th>Current</th><th>Unit</th><th>Range</th><th>New value</th><th></th></tr></thead>';
  const ac=S.wg!=0?'':(x.ac?`<div class="card" style="margin-bottom:10px"><h3>Battery address</h3><div class="tool" style="margin:0"><span>Current address <b>${d.a}</b> → new</span><input type="number" id="nadr" min="1" max="32" style="width:80px"><button class="g" onclick="doAddr()">Change address</button></div>
@@ -390,7 +509,7 @@ function setFilter(){const q=(S.q||'').toLowerCase();document.querySelectorAll('
 async function doAddr(){const d=cur();if(!d)return;const na=+$('nadr').value;
  if(!S.we){setMsg('Turn on "Enable writing" first','bad');return;}
  if(!(na>=1&&na<=32)){setMsg('Address must be 1..32','bad');return;}
- if(!confirm(`Change the address of ${d.mn} from ${d.a} to ${na}?\n\nThe battery will stop answering at address ${d.a}. Make sure no other ${d.mn} on this bus already uses address ${na}.`))return;
+ if(!confirm(`Change the address of ${DN(d)} from ${d.a} to ${na}?\n\nThe battery will stop answering at address ${d.a}. Make sure no other ${DN(d)} on this bus already uses address ${na}.`))return;
  const res=await fetch(`/api/addr?d=${d.i}&a=${na}`,{cache:'no-store'});const t=await res.text();if(!res.ok){setMsg(t,'bad');return;}
  setMsg('Changing address…','warn');
  for(let k=0;k<40;k++){await new Promise(z=>setTimeout(z,400));const s=await J('/api/addr');if($('ares'))$('ares').textContent=s.r;if(s.st!=1){setMsg(s.st==2?'Address changed':'Address change failed',s.st==2?'ok':'bad');S.setSig=null;S.devSig=null;return;}}
@@ -399,7 +518,7 @@ async function setWen(on){if(on&&!confirm('Enable writing parameters to the batt
  const r=await TX('/api/wen?on='+(on?1:0));S.we=r=='1';$('wen').checked=S.we;setMsg(S.we?'Writing ENABLED':'Writing disabled',S.we?'warn':'ok');}
 async function doCtl(ci,dg){const d=cur();if(!d)return;const c=(S.ctl||[]).find(z=>z[0]==ci);const nm=c?c[1]:'command';
  if(!S.we){setMsg('Enable writing first','bad');return;}
- if(!confirm(`Send "${nm}" to ${d.mn} #${d.a}?`))return;
+ if(!confirm(`Send "${nm}" to ${DN(d)} #${d.a}?`))return;
  if(dg&&!confirm(`"${nm}" changes how the battery works.\n\nAre you really sure?`))return;
  const res=await fetch(`/api/ctl?d=${d.i}&i=${ci}`,{cache:'no-store'});const t=await res.text();if(!res.ok){setMsg(t,'bad');return;}
  setMsg('Sending '+nm+'…','warn');
@@ -413,7 +532,7 @@ async function doSet(si){const d=cur(),r=S.sr[si];if(!d||!r)return;
  if(r[7]==0&&!opt(r[4])){const n=Number(v);if(!isFinite(n)){setMsg('Not a number','bad');return;}
   const m=/^\s*(-?[\d.]+)\s*~\s*(-?[\d.]+)\s*$/.exec(r[5]||'');if(m&&(n<+m[1]||n>+m[2])){setMsg(`${r[1]}: ${v} is outside ${r[5]}`,'bad');return;}}
  const shown=opt(r[4])?(opt(r[4])[v]+' ('+v+')'):v+' '+(r[2]||'');
- if(!confirm(`Write to ${d.mn} (address ${d.a}):\n\n${r[1]}\ncurrent: ${setVal(r)==null?'–':setVal(r)} ${r[2]||''}\nnew: ${shown}\n\nContinue?`))return;
+ if(!confirm(`Write to ${DN(d)} (address ${d.a}):\n\n${r[1]}\ncurrent: ${setVal(r)==null?'–':setVal(r)} ${r[2]||''}\nnew: ${shown}\n\nContinue?`))return;
  const res=await fetch(`/api/setp?d=${d.i}&s=${si}&v=${encodeURIComponent(v)}`,{cache:'no-store'});const t=await res.text();
  if(!res.ok){setMsg(t,'bad');return;}
  setMsg('Sending…','warn');
@@ -449,33 +568,37 @@ async function drawLog(){const x=await J('/api/log?s='+S.logS);S.logS=x.s;const 
  while(p.childNodes.length>500)p.removeChild(p.firstChild);if(atEnd)p.scrollTop=p.scrollHeight;}
 
 async function cfg(){const m=$('main');m.innerHTML='<div class="mut">Loading…</div>';const c=await J('/api/cfg');
- const ms=v=>`<option value="-1" ${v==-1?'selected':''}>Auto (detect)</option>`+c.models.map((n,i)=>`<option value="${i}" ${v==i?'selected':''}>${n}</option>`).join('');
+ const ms=v=>`<option value="-1" ${v==-1?'selected':''}>Auto (detect)</option>`+c.models.map((n,i)=>n==null?'':`<option value="${i}" ${v==i?'selected':''}>${/^Huawei/.test(n)?n:'ZTE '+n}</option>`).join('');
  m.innerHTML=`<div class="card"><h3>Battery slots on the RS485 bus</h3><table><thead><tr><th>Slot</th><th>Enabled</th><th>Address</th><th>Model</th><th>VER (hex)</th></tr></thead><tbody>${c.d.map((d,i)=>`<tr><td>${i+1}</td><td><input type="checkbox" id="e${i}" ${d[0]?'checked':''}></td><td><input type="number" id="a${i}" min="1" max="254" value="${d[1]}" style="width:90px"></td><td><select id="m${i}">${ms(d[2])}</select></td><td><input id="v${i}" value="${d[3]?d[3].toString(16).toUpperCase().padStart(2,'0'):''}" placeholder="auto" maxlength="2" style="width:64px" class="mono"></td></tr>`).join('')}</tbody></table>
+ <p class="mut sm">ZTE and Huawei can share one RS485 line. Huawei ESM48100B1/U2 and ESM48150B1 usually use address 214–219; choose <b>Huawei Auto</b> to detect 100Ah / 150Ah from the battery.</p>
  <p class="sm" style="color:#fcd34d">RS485 at 9600 baud handles about 5 requests per second. Every extra battery makes each one update more slowly: with 10 batteries the card summary of each battery refreshes about every 10 s, with 32 about every 30–40 s. The battery you open gets every second request.</p></div>
  <div class="grid" style="margin-top:10px">
  <div class="card"><h3>Max slots</h3><input type="number" id="nd" min="1" max="${c.mx}" value="${c.nd}"><div class="mut sm" style="margin-top:6px">1–${c.mx}. Save, then the slot table grows/shrinks.</div></div>
  <div class="card"><h3>Read all data when ≤</h3><input type="number" id="fa" min="0" max="${c.mx}" value="${c.fa}"><div class="mut sm" style="margin-top:6px">active batteries. With more, only the opened battery is read fully; the others give only the card summary.</div></div>
- <div class="card"><h3>RT interval (ms)</h3><input type="number" id="i0" value="${c.iv[0]}"></div>
- <div class="card"><h3>Alarm interval (ms)</h3><input type="number" id="i1" value="${c.iv[1]}"></div>
- <div class="card"><h3>Param/info interval (ms)</h3><input type="number" id="i2" value="${c.iv[2]}"></div>
- <div class="card"><h3>Extra interval (ms)</h3><input type="number" id="i3" value="${c.iv[3]}"><label class="sm" style="display:block;margin-top:8px"><input type="checkbox" id="ex" ${c.ex?'checked':''}> poll Extra commands (not used by ZTE BMS Tool)</label></div>
- <div class="card"><h3>Request INFO</h3><select id="im"><option value="0" ${c.im==0?'selected':''}>FF (like the tool)</option><option value="1" ${c.im==1?'selected':''}>battery address</option><option value="2" ${c.im==2?'selected':''}>empty</option></select></div>
+ <div class="card"><h3>RT interval (ms)</h3><input type="number" id="i0" min="200" value="${c.iv[0]}"><div class="mut sm" style="margin-top:6px">How often <b>real-time data</b> is read: voltage, current, SOC, cell voltages, temperatures. Default 1000 (1 s), minimum 200. Lower = faster updates, but the other batteries on the bus get fewer turns.</div></div>
+ <div class="card"><h3>Alarm interval (ms)</h3><input type="number" id="i1" min="1000" value="${c.iv[1]}"><div class="mut sm" style="margin-top:6px">How often <b>alarms and status</b> are checked (protection, faults, switch status, balancing). Default 5000 (5 s), minimum 1000.</div></div>
+ <div class="card"><h3>Param/info interval (ms)</h3><input type="number" id="i2" min="5000" value="${c.iv[2]}"><div class="mut sm" style="margin-top:6px">How often <b>settings and battery info</b> are re-read (parameter values, capacity, version, serial number). They rarely change, so a long interval is fine. Default 60000 (1 min), minimum 5000.</div></div>
  </div>
- <div class="card" style="margin-top:10px"><h3>Scan for a battery that does not reply</h3><div class="tool"><span>Address</span><input type="number" id="sca" value="1" min="1" max="239" style="width:80px"><button class="g" onclick="scan()">▶ Start scan (~40 s)</button><button class="g" onclick="TX('/api/scan?stop=1')">■ Stop</button><span class="mut sm" id="scp"></span></div>
+ <div class="card" style="margin-top:10px"><h3>Scan for a battery that does not reply</h3><div class="tool"><span>Address</span><input type="number" id="sca" value="1" min="1" max="239" style="width:70px" oninput="scLbl()"><span>to</span><input type="number" id="scz" value="" min="1" max="239" placeholder="same" style="width:70px" oninput="scLbl()"><span>Model</span><select id="scm" onchange="scLbl()"><option value="0">All</option><option value="2">FB100B3</option><option value="1">R311 / R411</option><option value="3">R321 / R421</option></select><button class="g" id="scb" onclick="scan()">▶ Start scan (~40 s)</button><button class="g" onclick="TX('/api/scan?stop=1')">■ Stop</button><span class="mut sm" id="scp"></span></div>
  <div id="scs"></div></div>
  <div class="tool" style="margin-top:12px"><button class="b" onclick="save()">Save</button><button class="g" onclick="if(confirm('Restart the ESP32?'))TX('/api/restart')">Restart ESP32</button><span class="msg" id="msg"></span></div>`;}
-async function scan(){await TX('/api/scan?a='+$('sca').value);S.scan=1;}
+function scRange(){const a=Math.min(239,Math.max(1,+$('sca').value||1)),z=$('scz').value===''?a:Math.min(239,Math.max(a,+$('scz').value||a));return[a,z];}
+function scLbl(){const b=$('scb');if(!b)return;const[a,z]=scRange(),n=z-a+1,s=n*($('scm').value=='0'?40:5);
+ b.textContent='▶ Start scan (up to '+(s<120?'~'+s+' s':'~'+Math.ceil(s/60)+' min')+')';}
+async function scan(){const[a,z]=scRange();await TX(`/api/scan?a=${a}&b=${z}&m=${$('scm').value}`);S.scan=1;}
 async function scanSt(){const x=await J('/api/scan');if($('scr'))$('scr').textContent=x.r;if($('scp'))$('scp').textContent=x.on?('scanning… '+Math.round(x.i*100/x.n)+' %'):'';S.scan=x.on;
  const e=$('scs');if(!e)return;if(!x.r){e.innerHTML='';return;}
- if(x.on){e.innerHTML='<div class="mut sm">Looking for batteries at address '+x.a+'…</div>';return;}
- e.innerHTML=`<div class="mut sm" style="margin-bottom:6px">Result for address <b>${x.a}</b>:</div>`+x.s.map(r=>`<div style="display:flex;gap:10px;align-items:center;margin:4px 0">${r[1]?'<b style="color:var(--grn)">✓</b>':'<b style="color:var(--mut)">✗</b>'}<span><b>${esc(r[0])}</b> ${r[1]?'found':'<span class="mut">not found</span>'}${r[3]?` <span class="mut sm">(${esc(r[3])})</span>`:''}</span>${r[1]?`<button class="g" style="padding:2px 10px;font-size:12px" onclick="scanUse(${x.a},${r[2]})">Put in a free slot</button>`:''}</div>`).join('');}
+ const rg=x.a1==x.a2?'address <b>'+x.a1+'</b>':'addresses <b>'+x.a1+'–'+x.a2+'</b>';
+ const rows=(x.s||[]).map(r=>`<div style="display:flex;gap:10px;align-items:center;margin:4px 0;flex-wrap:wrap"><b style="color:${r[1]>=0?'var(--grn)':'var(--amb)'}">${r[1]>=0?'✓':'?'}</b><span><b>${esc(r[2])}</b> at address <b>${r[0]}</b>${r[3]?` <span class="mut sm">(${esc(r[3])})</span>`:''}${r[1]<0?' <span class="mut sm">answers, but its name could not be read</span>':''}</span>${r[1]>=0?`<button class="g" style="padding:2px 10px;font-size:12px" onclick="scanUse(${r[0]},${r[1]})">Put in a free slot</button>`:''}</div>`).join('');
+ if(x.on){e.innerHTML=`<div class="mut sm" style="margin-bottom:6px">Looking for batteries in ${rg}… now at address <b>${x.a}</b></div>`+rows;return;}
+ e.innerHTML=`<div class="mut sm" style="margin-bottom:6px">Result for ${rg}:</div>`+(rows||'<div class="mut">✗ No battery found</div>');}
 function scanUse(a,m){let i=-1;for(let k=0;k<32&&$('e'+k);k++){if($('e'+k).checked&&+$('a'+k).value==a&&+$('m'+k).value==m){$('msg').textContent='Slot '+(k+1)+' already has it';$('msg').className='msg ok';return;}}
  for(let k=0;k<32&&$('e'+k);k++)if(!$('e'+k).checked){i=k;break;}
  if(i<0){$('msg').textContent='No free slot: raise Max slots first';$('msg').className='msg bad';return;}
  $('e'+i).checked=true;$('a'+i).value=a;$('m'+i).value=m;$('v'+i).value='';$('a'+i).scrollIntoView({block:'center'});
  $('msg').textContent='Slot '+(i+1)+' filled in. Press Save.';$('msg').className='msg warn';}
 async function save(){let q=[];for(let i=0;i<32;i++)if($('a'+i))q.push(`e${i}=${$('e'+i).checked?1:0}&a${i}=${$('a'+i).value}&m${i}=${$('m'+i).value}&v${i}=${$('v'+i).value}`);
- for(let i=0;i<4;i++)q.push(`i${i}=${$('i'+i).value}`);q.push('nd='+$('nd').value,'fa='+$('fa').value,'ex='+($('ex').checked?1:0),'im='+$('im').value);
+ for(let i=0;i<3;i++)q.push(`i${i}=${$('i'+i).value}`);q.push('nd='+$('nd').value,'fa='+$('fa').value);
  const r=await TX('/api/save?'+q.join('&'));S.meta={};S.last=0;S.devSig=null;await cfg();$('msg').textContent=r;$('msg').className='msg ok';}
 
 // ---------------------------------------------------------------- MQTT
@@ -526,7 +649,7 @@ function wifiPage(){return `<div class="row2 w2" style="margin-top:0">
  <input id="wss" placeholder="SSID" maxlength="32" style="min-width:200px"><input id="wpw" type="password" placeholder="password (empty = keep saved)" maxlength="63" style="min-width:220px">
  <label class="sm"><input type="checkbox" onchange="$('wpw').type=this.checked?'text':'password'"> show</label>
  <button class="b" onclick="wSave(1)">Save &amp; connect now</button><button class="g" onclick="wSave(0)">Save only (after restart)</button><span class="msg" id="wmsg"></span></div>
- <div class="mut sm" style="margin-top:8px">ESP32 only sees 2.4 GHz networks. "Connect now" leaves the current network: the page will be at the new IP (shown here and on the serial monitor). If it fails within 20 s, the ESP32 opens its own AP so you can come back.</div><pre id="wtry" class="mono sm" style="white-space:pre-wrap;margin:8px 0 0"></pre></div>
+ <div class="mut sm" style="margin-top:8px">ESP32 only sees 2.4 GHz networks. After "Save &amp; connect now" the new address of this page is shown here. If it fails within 20 s, the ESP32 opens its own WiFi (AP) so you can come back.</div><div id="wtry" style="margin-top:8px"></div></div>
  <div class="card" style="margin-top:10px"><h3>Scan WiFi networks</h3><div class="tool"><button class="g" onclick="wScan()">📡 Scan</button><span class="mut sm" id="wscp"></span></div>
  <div class="mut sm" style="margin-bottom:8px">Pick the strongest access point of your network. Below about −80 dBm the connection is often lost or fails. Click a row to copy the SSID into the form.</div><div id="wsl"></div></div>`;}
 async function drawWifi(){const w=await J('/api/wifi');if(stale()||!$('wcur'))return;
@@ -542,23 +665,40 @@ async function drawWifi(){const w=await J('/api/wifi');if(stale()||!$('wcur'))re
   row('Last disconnect',w.rs?`<b style="color:var(--amb)">${esc(w.rst)}</b> <span class="mut sm">(code ${w.rs}, ${ago})</span>`:'<span class="mut">none</span>')+
   (w.boot?row('At boot',`<span style="color:var(--amb)">${esc(w.boot)}</span>`):'');
  if(!S.wfSig){S.wfSig=1;if(!$('wss').value)$('wss').value=w.css;}
- if(w.try&&$('wtry'))$('wtry').textContent=w.try==1?'Connecting…':w.tryr;
+ if(w.try)wTryBox(w);
  if(S.wsc){const x=await J('/api/wscan');if(stale()||!$('wsl'))return;
   if(x.n==-1){$('wscp').textContent='scanning…';}
   else{S.wsc=0;$('wscp').textContent=x.n>=0?x.n+' networks':'scan failed';
    const r=(x.r||[]).slice().sort((a,b)=>b[1]-a[1]);
    const nm=z=>z.trim().toLowerCase();S.wsim=r.some(n=>n[0]==w.css)?'':((r.find(n=>n[0]&&nm(n[0])==nm(w.css))||[''])[0]);
    $('wsl').innerHTML=r.length?`<div class="tw"><table><thead><tr><th>SSID</th><th>Signal</th><th>Ch</th><th>Security</th><th>BSSID</th></tr></thead><tbody>${r.map(n=>`<tr style="cursor:pointer" onclick="$('wss').value=this.dataset.s;$('wpw').focus()" data-s="${esc(n[0])}"><td>${n[0]?esc(n[0]):'<span class="mut">(hidden)</span>'}${n[0]==w.css?' <span class="tag o">saved</span>':''}${on&&n[0]==w.ssid&&n[2]==w.ch?' <span class="tag o">connected</span>':''}</td><td>${sigH(n[1])}</td><td>${n[2]}</td><td>${n[3]?'WPA':'<span style="color:var(--amb)">open</span>'}</td><td class="mono sm mut">${esc(n[4])}</td></tr>`).join('')}</tbody></table></div>`:'<div class="mut">No network found.</div>';}}}
+// hasil "Save & connect": alamat baru + Copy, lalu pindah otomatis begitu alamat baru bisa dibuka
+function wTryBox(w){const e=$('wtry');if(!e)return;let h;
+ if(w.try==1)h='<div class="mut">Connecting…</div>';
+ else if(w.try==2&&w.ip){const u=`http://${w.ip}/`,here=location.hostname==w.ip;
+  h=`<div class="card" style="border-color:#166534"><div style="color:var(--grn);font-weight:600;margin-bottom:6px">✅ Connected to "${esc(w.ssid)}"</div>
+  <div class="tool" style="margin:0"><span>New address:</span><a href="${u}" class="mono" style="font-size:18px;font-weight:700;color:var(--acc)">${u}</a><button class="g" onclick="wCopy('${u}')">📋 Copy</button><span class="msg ok" id="wcp"></span></div>`+
+  (here?'':`<ol class="sm" style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>Copy the address above.</li><li>Connect your phone or laptop to WiFi "<b>${esc(w.ssid)}</b>".</li><li>Open the address in the browser.</li></ol>
+  <div class="mut sm" style="margin-top:6px">This page keeps trying the new address and opens it by itself as soon as it can be reached. The ESP32 WiFi "${esc(w.apss||'AP')}" stays on for about 5 minutes.</div>`)+'</div>';
+  if(!here)wProbe(w.ip);}
+ else h=`<div class="card" style="border-color:#7f1d1d;color:var(--red)">${esc(w.tryr)}</div>`;
+ if(h!==S.wtH){S.wtH=h;e.innerHTML=h;}}
+function wCopy(t){const ok=()=>{const m=$('wcp');if(m){m.textContent='copied';setTimeout(()=>{if($('wcp'))$('wcp').textContent=''},2000);}};
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,()=>wCopy2(t,ok));}else wCopy2(t,ok);}
+function wCopy2(t,ok){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){prompt('Copy this address:',t);}a.remove();}
+function wProbe(ip){if(S.wpIp==ip)return;S.wpIp=ip;clearInterval(S.wpT);
+ S.wpT=setInterval(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);
+  try{await fetch(`http://${ip}/api/wifi?p=${Date.now()}`,{mode:'no-cors',cache:'no-store',signal:c.signal});clearInterval(S.wpT);location.href=`http://${ip}/`;}catch(e){}finally{clearTimeout(t);}},3000);}
 async function wScan(){await TX('/api/wscan?go=1');S.wsc=1;$('wscp').textContent='scanning…';$('wsl').innerHTML='';}
 async function wSave(now){const ss=$('wss').value.trim(),pw=$('wpw').value;if(!ss){$('wmsg').textContent='Enter the SSID';$('wmsg').className='msg bad';return;}
- if(now&&!confirm(`Connect to "${ss}" now?\n\nThis page will move to a new IP address. If it fails, the ESP32 opens its own WiFi (AP) after 20 s.`))return;
+ if(now&&!confirm(`Connect to "${ss}" now?\n\nThe new address of this page will be shown here. If it fails, the ESP32 opens its own WiFi (AP) after 20 s.`))return;
+ if(now){S.wtH=null;S.wpIp=null;clearInterval(S.wpT);}
  const q='ss='+encodeURIComponent(ss)+(pw?'&pw='+encodeURIComponent(pw):'')+(now?'&now=1':'');
  const res=await fetch('/api/wset?'+q,{cache:'no-store'});const t=await res.text();$('wmsg').textContent=t;$('wmsg').className='msg '+(res.ok?'ok':'bad');if(res.ok)$('wpw').value='';}
 
 async function otaPage(){const m=$('main');m.innerHTML='<div class="mut">Loading…</div>';const c=await J('/api/cfg');
  m.innerHTML=`<div class="card"><h3>Web OTA · firmware update</h3>
- <div class="kv2" style="margin-bottom:12px"><span>Chip ID</span><span class="mono">${c.chip?esc(c.chip):'<span class="mut">hidden</span>'}${c.lic===0?' <b style="color:var(--red)">not licensed</b>':''}</span></div>
- <div class="tool" style="margin:0"><input type="file" id="otaf" accept=".bin" style="max-width:100%"><button class="b" onclick="otaGo()">⬆ Upload</button></div>
+  <div class="tool" style="margin:0"><input type="file" id="otaf" accept=".bin" style="max-width:100%"><button class="b" onclick="otaGo()">⬆ Upload</button></div>
  <div class="bar" style="margin-top:12px;height:10px"><i id="otab" style="width:0"></i></div><div class="sm" id="otam" style="margin-top:6px"></div>
  <div class="mut sm" style="margin-top:10px">In Arduino IDE: Sketch ▸ Export Compiled Binary, then choose the <b>.ino.bin</b> file (not bootloader / partitions / merged). Do not switch off the ESP32 during the update.</div></div>`;}
 function otaGo(){const f=$('otaf').files[0],m=$('otam');if(!f){m.textContent='Choose the .bin file first';m.style.color='var(--red)';return;}
@@ -577,7 +717,7 @@ async function tick(force){if(S.busy){if(force)S.again=1;return;}S.busy=1;S.tg=S
   if(S.tab=='dash'){if(d){const x=await J('/api/dash?d='+d.i);if(!stale()&&cur()&&cur().i==d.i)drawDash(d,x);}else $('main').innerHTML='<div class="card mut">No active slot.</div>';}
   else if(S.tab[0]=='g'){if(slow){S.last=now;await drawList(d);}}
   else if(S.tab=='cmd'){if(slow){S.last=now;await drawCmds(d);}}
-  else if(S.tab=='set'){if(slow||now-S.last>5000){S.last=now;await drawSet(d);}}
+  else if(S.tab=='set'){if(force===1||now-S.last>(d&&d.hw?2500:5000)){S.last=now;if(d&&d.hw)await drawHwSet(d);else await drawSet(d);}}
   else if(S.tab=='log')await drawLog();
   else if(S.tab=='wifi')await drawWifi();
   else if(S.tab=='mqtt')await drawMqtt();
