@@ -219,7 +219,7 @@ function mqState(){mqStale();const ok=MQ.on&&MQ.esp=='online'&&MQ.live&&Date.now
  if(!MQ.on)$('bus').textContent='connecting to broker…';else if(MQ.esp=='offline')$('bus').textContent='ESP32 offline';else if(!S.sum)$('bus').textContent='waiting for ESP32…';}
 function setConn(ok){mqState();}
 function mqPreOf(c){return(c.us||'public')+'/'+c.c+'/';}
-function mqDlg(){const c=MQ.cfg||{};$('dc').value=c.c||new URLSearchParams(location.search).get('c')||'';
+function mqDlg(){const c=MQ.cfg||{},sp=new URLSearchParams(location.search);$('dc').value=c.c||sp.get('c')||sp.get('klien')||'';
  const m=c.m==null?0:c.m;$('dm').value=m;
  if(m<2)dPreset(1);else{$('du').value=c.u||'';$('dus').value=c.us||'';$('dpw').value=c.pw||'';dPreset(0);}
  if(m)$('dadv').style.display='block';
@@ -244,7 +244,7 @@ function mqConnect(c){if(MQ.c){try{MQ.c.end(true)}catch(e){}}
   if(k=='status'){MQ.esp=s;mqState();return;}if(k=='view')return;
   let v;try{v=JSON.parse(s)}catch(e){return}MQ.cache[k]=v;(MQ.wt[k]||[]).slice().forEach(f=>f(v));});}
 function mqStart(){let c=null;try{c=JSON.parse(localStorage.getItem('zteMq')||'null')}catch(e){}
- const sp=new URLSearchParams(location.search),qc=sp.get('c'),qb=sp.get('b');if(qc&&(!c||c.c!=qc))c=Object.assign({m:0,u:DMP[0][0],us:DMP[0][1],pw:DMP[0][2]},c||{},{c:qc});
+ const sp=new URLSearchParams(location.search),qc=(sp.get('c')||sp.get('klien')||'').trim().replace(/[\/ ]/g,'_'),qb=sp.get('b');if(qc&&(!c||c.c!=qc))c=Object.assign({m:0,u:DMP[0][0],us:DMP[0][1],pw:DMP[0][2]},c||{},{c:qc});
  if(c&&(qb=='0'||qb=='1')){const k=+qb;Object.assign(c,{m:k,u:DMP[k][0],us:DMP[k][1],pw:DMP[k][2]});}   // ?b=0 EMQX, ?b=1 Shiftr.io (dari link di halaman ESP32)
  if(c&&c.m==null&&c.u==DMP[0][0]&&!c.us){c.m=0;c.us=DMP[0][1];c.pw=DMP[0][2];}   // simpanan versi lama
  go('dash');setInterval(tick,1500);if(c&&c.c)mqConnect(c);else mqDlg();}
